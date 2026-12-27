@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fenotyper</title>
   <link rel="icon" href="./img/logo.webp?v=2" type="image/webp">
-  <link rel="stylesheet" href="./css/app.css?v=88">
+  <link rel="stylesheet" href="./css/app.css?v=90">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body>
@@ -61,7 +61,7 @@
       <div class="work-body">
         <div class="placeholder" id="authoring-empty" hidden>
           <h2>Definitions</h2>
-          <p>Open an A–H example, or use + new to write a definition by hand.</p>
+          <p id="authoring-empty-copy">Open the example definition for this FHIR server.</p>
         </div>
         <form class="card" id="author-form">
           <div class="field md-field">
@@ -76,16 +76,9 @@
             <textarea id="query-markdown" class="md-template" spellcheck="false" aria-label="Definition markdown" hidden></textarea>
           </div>
 
-          <div class="field md-field" id="expected-field" hidden>
-            <div class="md-head">
-              <span>Expected outcome</span>
-            </div>
-            <div id="expected-markdown-view" class="md-rendered md-rendered-compact" tabindex="0" aria-label="Preview expected outcome markdown"></div>
-          </div>
-
           <div class="cql-panel" id="cql-panel">
             <div class="field-label"><span>Case CQL</span></div>
-            <p class="lede" id="cql-note">Existing examples load their Case library from the app files. You can edit this CQL by hand.</p>
+            <p class="lede" id="cql-note">Example C includes its Case library. Apply on this sandbox demo uses FHIR Condition reads for the SNOMED codes in that Case.</p>
             <textarea id="query-cql" class="cql-template" spellcheck="false" aria-label="Case CQL"></textarea>
           </div>
 
@@ -161,7 +154,7 @@
         <p class="about-copy">A computable phenotype definition is a specification for identifying patients or populations with a given characteristic or condition from electronic health records, using data that are routinely collected there or in related sources. It consists of data elements and logical expressions, such as AND, OR, and NOT, that a computer can interpret and execute. These definitions often rely on value sets: lists of codes from standardized medical vocabularies that indicate a condition, drug exposure, or other clinical phenomenon of interest.</p>
         <p class="about-source">Source: Richesson RL, Wiley LK, Gold S, Rasmussen L, for the NIH Pragmatic Trials Collaboratory Electronic Health Records Core. Definitions. <cite>Electronic Health Records–Based Phenotyping</cite>. Rethinking Clinical Trials: A Living Textbook of Pragmatic Clinical Trials. <a href="https://rethinkingclinicaltrials.org/chapters/conduct/electronic-health-records-based-phenotyping/definitions/" target="_blank" rel="noopener noreferrer">https://rethinkingclinicaltrials.org/chapters/conduct/electronic-health-records-based-phenotyping/definitions/</a></p>
         <h2 class="about-flow-title">Fenotyper</h2>
-        <p class="about-copy">Fenotyper is a workspace for writing a computable phenotype definition, then checking that definition against FHIR patient records. For now it is a proof of concept showcasing ready-made computable phenotypes definitions executed on synthetic patient data.</p>
+        <p class="about-copy" id="about-fenotyper-copy">Fenotyper is a workspace for writing a computable phenotype definition, then checking that definition against FHIR patient records. This Pages demo reads the signed-in sandbox and checks example C with FHIR Condition searches.</p>
         <h2 class="about-flow-title">How do I use Fenotyper?</h2>
         <ol class="about-vision">
           <li class="about-vision-step">
@@ -191,8 +184,8 @@
           <li class="about-vision-step">
             <span class="step-num" aria-hidden="true">3</span>
             <div class="about-vision-card">
-              <h3>Compile CQL to ELM and evaluate</h3>
-              <p>When the definition is ready to run, Fenotyper translates the CQL to ELM and evaluates Case against FHIR patient records.</p>
+              <h3 id="about-eval-title">Check Case against FHIR patient records</h3>
+              <p id="about-eval-copy">When the definition is ready to run, Fenotyper checks Case against FHIR patient records from the signed-in server.</p>
             </div>
           </li>
           <li class="about-vision-step">
@@ -235,9 +228,9 @@
 
   </div>
 
-  <script src="./js/templates.js?v=33"></script>
-  <script src="./js/examples.js?v=27"></script>
+  <script src="./js/templates.js?v=34"></script>
+  <script src="./js/examples.js?v=29"></script>
   <script src="./js/markdown.js?v=36"></script>
-  <script src="./js/app.js?v=70"></script>
+  <script src="./js/app.js?v=73"></script>
 </body>
 </html>

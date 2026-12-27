@@ -15,7 +15,7 @@ Seeded from [yehonathank/breakthecode_p1](https://github.com/yehonathank/breakth
 | `.nojekyll` | Starter GitHub Pages marker. |
 | `README.md` | Starter README, with submission credit added. |
 | `css/app.css`, `js/app.js`, `js/templates.js` | New Fenotyper frontend. Blank authoring starts from a hand-written template. |
-| `examples/` | Copied as-is from `fenotyper-backend` lab fixtures and CQL for cases A–H. |
+| `examples/` | Copied as-is from `fenotyper-backend` lab fixtures and CQL for cases A–H. Pages loads example C; the local HAPI project loads A–H. |
 
 Instructor starter commits are by Will L (and related class commits). Do not rewrite that history.
 
