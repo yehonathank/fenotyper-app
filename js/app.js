@@ -1289,9 +1289,10 @@
       var tr = document.createElement("tr");
       if (tone === "match") tr.className = "is-match-hit";
       if (tone === "exclude") tr.className = "is-exclude-hit";
-      cells.forEach(function (value) {
+      cells.forEach(function (value, index) {
         var td = document.createElement("td");
         td.textContent = value || "";
+        if (headers[index]) td.setAttribute("data-label", headers[index]);
         tr.appendChild(td);
       });
       tbody.appendChild(tr);

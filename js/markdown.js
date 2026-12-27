@@ -92,8 +92,9 @@
     html.push("</tr></thead><tbody>");
     body.forEach(function (row) {
       html.push("<tr>");
-      header.forEach(function (_, index) {
-        html.push("<td>" + renderInline(row[index] || "") + "</td>");
+      header.forEach(function (cell, index) {
+        var label = String(cell || "").replace(/[`*_]/g, "").trim();
+        html.push("<td data-label=\"" + escapeHtml(label) + "\">" + renderInline(row[index] || "") + "</td>");
       });
       html.push("</tr>");
     });
