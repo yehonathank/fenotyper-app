@@ -20,7 +20,7 @@ Reviewers should use Path A. Path B is the local HAPI demo with the gold Synthea
 4. The sandbox returns to `index.html`. The app calls `FHIR.oauth2.ready()`, then reads FHIR data with the access token.
 5. Open **Authoring** and choose **C — Prediabetes without type 2 diabetes**.
 6. Click **Apply definition**.
-7. Open **Patients**. Confirm the list splits into Match and Non-match. On the current sandbox this run showed 2 Match patients and 839 Non-match patients. Patient loading can take several seconds because the sandbox returns more than 150 Patient resources.
+7. Open **Patients**. Confirm the list splits into Match and Non-match. A Pages run after this launch showed 2 Match patients and the remaining sandbox patients as Non-match. Patient loading can take several seconds because the sandbox returns more than 150 Patient resources. The sandbox counts can change if the public server is reset.
 8. Expand one Match chart and one type 2 diabetes Non-match chart. A tested Match is **Candelaria Suzie Kerluke**, whose chart shows Condition Prediabetes (finding) for SNOMED `714628002`. A tested type 2 diabetes Non-match is **Leonor Trujillo**, whose Case line says the patient has SNOMED `44054006` (Diabetes mellitus type 2 (disorder)) and whose chart shows Condition Diabetes.
 
 A successful Path A launch shows the signed-in workspace, sandbox FHIR patients, and the Prediabetes Match / Non-match split. About is the first page after sign-in. On **FHIR Server**, **Check FHIR Connection** reads the live CapabilityStatement. **Logs** shows a table of FHIR requests from this browser session.
