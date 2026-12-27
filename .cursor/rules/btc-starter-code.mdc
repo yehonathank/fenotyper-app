@@ -1,0 +1,35 @@
+---
+description: Must use the HL7 Break the Code starter for the Fenotyper class submission app
+alwaysApply: true
+---
+
+# Break the Code starter — must use
+
+This project is a Break the Code class submission. The starter is [breakthecode_p1](https://github.com/yehonathank/breakthecode_p1) (instructor Will L). AI use is expected; keep the starter's FHIR and SMART pattern.
+
+## When this applies
+
+- Working on the **submission app** (new repo seeded from the starter)
+- Planning or porting Fenotyper onto that app
+- Editing starter entry files: `launch.html`, `launch/launch.html`, `index.html`, `health.html`
+
+## When this does not apply
+
+- Lab, trial, and plan work that stays in `fenotyper_v3`
+- Class exercises that stay on `breakthecode_p1` branch `Yona`
+
+## Must
+
+1. **Seed from the starter.** Create the submission repo from `breakthecode_p1` branch `Yona` and keep git history so starter commits by Will L stay visible.
+2. **Keep the SMART flow.** Use `fhirclient` (same library, pinned 3.0.x via npm or the CDN). `launch.html` calls `FHIR.oauth2.authorize`. The redirect page calls `FHIR.oauth2.ready`. Default `iss` is the SMART Health IT R4 sandbox. Keep a public `clientId`. Do not swap in another SMART or OAuth library.
+3. **Keep the entry points.** `launch.html`, `index.html`, `health.html`, and `.nojekyll` stay named that way. GitHub Pages remains the deploy. A build tool (Vite multi-page is fine) must still emit those named files.
+4. **Change starter files additively.** Provider launch uses `launch openid fhirUser` plus `user/*.read` scopes. Document the scope change in the README.
+5. **FHIR R4, reads only** against the EHR. No secrets in the browser: UMLS keys and any LLM keys never ship to Pages.
+6. **Document AI use.** Prompts go in `prompts/`, following the starter pattern. Commit messages describe the user-visible outcome.
+7. **Credit the starter** in the README.
+
+## Must not
+
+- Replace `fhirclient` with a custom OAuth client
+- Drop `launch.html` / `index.html` / `health.html` in favor of a SPA that only has one HTML file
+- Put ValueSet live-expand or LLM calls that need a secret key into GitHub Pages JavaScript
