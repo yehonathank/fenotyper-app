@@ -1,0 +1,77 @@
+{
+  "examples": [
+    {
+      "key": "A_unique_chf",
+      "label": "A — Unique CHF",
+      "markdown": "fixtures/A_unique_chf/phenotype.md",
+      "expected": "fixtures/A_unique_chf/expected.md",
+      "cql": "cql/A_unique_chf/Case.cql"
+    },
+    {
+      "key": "B_trio_atopic_dermatitis",
+      "label": "B — Atopic dermatitis",
+      "markdown": "fixtures/B_trio_atopic_dermatitis/phenotype.md",
+      "expected": "fixtures/B_trio_atopic_dermatitis/expected.md",
+      "cql": "cql/B_trio_atopic_dermatitis/Case.cql"
+    },
+    {
+      "key": "C_broad_prediabetes",
+      "label": "C — Prediabetes without type 2 diabetes",
+      "markdown": "fixtures/C_broad_prediabetes/phenotype.md",
+      "expected": "fixtures/C_broad_prediabetes/expected.md",
+      "cql": "cql/C_broad_prediabetes/Case.cql"
+    },
+    {
+      "key": "D_temporal_overnight_inpatient",
+      "label": "D — Overnight inpatient stay",
+      "markdown": "fixtures/D_temporal_overnight_inpatient/phenotype.md",
+      "expected": "fixtures/D_temporal_overnight_inpatient/expected.md",
+      "cql": "cql/D_temporal_overnight_inpatient/Case.cql"
+    },
+    {
+      "key": "E_vsac_asthma",
+      "label": "E — VSAC Asthma",
+      "markdown": "fixtures/E_vsac_asthma/phenotype.md",
+      "expected": "fixtures/E_vsac_asthma/expected.md",
+      "cql": "cql/E_vsac_asthma/Case.cql"
+    },
+    {
+      "key": "F_vsac_prediabetes_not_t2dm",
+      "label": "F — VSAC Prediabetes without type 2 diabetes",
+      "markdown": "fixtures/F_vsac_prediabetes_not_t2dm/phenotype.md",
+      "expected": "fixtures/F_vsac_prediabetes_not_t2dm/expected.md",
+      "cql": "cql/F_vsac_prediabetes_not_t2dm/Case.cql"
+    },
+    {
+      "key": "G_vsac_asthma_age40",
+      "label": "G — VSAC Asthma, age 40+",
+      "markdown": "fixtures/G_vsac_asthma_age40/phenotype.md",
+      "expected": "fixtures/G_vsac_asthma_age40/expected.md",
+      "cql": "cql/G_vsac_asthma_age40/Case.cql"
+    },
+    {
+      "key": "H_vsac_asthma_active",
+      "label": "H — Active problem-list asthma",
+      "markdown": "fixtures/H_vsac_asthma_active/phenotype.md",
+      "expected": "fixtures/H_vsac_asthma_active/expected.md",
+      "cql": "cql/H_vsac_asthma_active/Case.cql"
+    }
+  ],
+  "helpers": [
+    {
+      "library": "FHIRHelpers",
+      "version": "4.0.1",
+      "path": "cql/_shared/FHIRHelpers-4.0.1.cql"
+    },
+    {
+      "library": "FHIRCommon",
+      "version": "2.0.0",
+      "path": "cql/_shared/FHIRCommon-2.0.0.cql"
+    },
+    {
+      "library": "AgeHelpers",
+      "version": "0.1.0",
+      "path": "cql/G_vsac_asthma_age40/AgeHelpers.cql"
+    }
+  ]
+}

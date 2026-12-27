@@ -1,0 +1,845 @@
+{
+  "resourceType": "ValueSet",
+  "id": "vsac-t2dm",
+  "url": "http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.103.12.1021",
+  "identifier": [
+    {
+      "system": "urn:ietf:rfc:3986",
+      "value": "urn:oid:2.16.840.1.113883.3.464.1003.103.12.1021"
+    }
+  ],
+  "version": "20180310",
+  "name": "TypeIIDiabetes",
+  "title": "Type II Diabetes",
+  "status": "retired",
+  "publisher": "National Committee for Quality Assurance",
+  "description": null,
+  "expansion": {
+    "timestamp": "2026-11-18T11:49:55-05:00",
+    "total": 137,
+    "contains": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "104961000119108",
+        "display": "Ischemia of retina due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "110181000119105",
+        "display": "Peripheral sensory neuropathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "138911000119106",
+        "display": "Mild nonproliferative retinopathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "138921000119104",
+        "display": "Moderate nonproliferative retinopathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "138941000119105",
+        "display": "Severe nonproliferative retinopathy due to diabetes mellitus type 2 (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "1481000119100",
+        "display": "Diabetes mellitus type 2 without retinopathy (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "1501000119109",
+        "display": "Proliferative retinopathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "1511000119107",
+        "display": "Peripheral neuropathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "1551000119108",
+        "display": "Nonproliferative retinopathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "190331003",
+        "display": "Hyperosmolar coma due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "190389009",
+        "display": "Type II diabetes mellitus with ulcer (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "199230006",
+        "display": "Pre-existing type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "237599002",
+        "display": "Insulin treated type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "237604008",
+        "display": "Maturity onset diabetes of the young, type 2 (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "28331000119107",
+        "display": "Retinal edema due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "314902007",
+        "display": "Peripheral angiopathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "314903002",
+        "display": "Arthropathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "359642000",
+        "display": "Diabetes mellitus type 2 in nonobese (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "368101000119109",
+        "display": "Periodontal disease co-occurrent and due to diabetes mellitus type 2 (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "368581000119106",
+        "display": "Neuropathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "41911000119107",
+        "display": "Glaucoma due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "420279001",
+        "display": "Renal disorder due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "420436000",
+        "display": "Mononeuropathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "421326000",
+        "display": "Disorder of nervous system due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "421779007",
+        "display": "Exudative maculopathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "421847006",
+        "display": "Ketoacidotic coma due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "422034002",
+        "display": "Retinopathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "422099009",
+        "display": "Disorder of eye due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "422166005",
+        "display": "Peripheral circulatory disorder due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "427027005",
+        "display": "Lumbosacral radiculoplexus neuropathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "428007007",
+        "display": "Erectile dysfunction due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "44054006",
+        "display": "Diabetes mellitus type 2 (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "60951000119105",
+        "display": "Blindness due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "609567009",
+        "display": "Pre-existing type 2 diabetes mellitus in pregnancy (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "712883005",
+        "display": "Autonomic neuropathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "713703005",
+        "display": "Gastroparesis due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "713706002",
+        "display": "Polyneuropathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "71441000119104",
+        "display": "Nephrotic syndrome due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "719216001",
+        "display": "Hypoglycemic coma due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "81531005",
+        "display": "Diabetes mellitus type 2 in obese (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "82541000119100",
+        "display": "Traction detachment of retina due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "82551000119103",
+        "display": "Rubeosis iridis due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "87921000119104",
+        "display": "Cranial nerve palsy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "97331000119101",
+        "display": "Macular edema and retinopathy due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "9859006",
+        "display": "Acanthosis nigricans due to type 2 diabetes mellitus (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.00",
+        "display": "Type 2 diabetes mellitus with hyperosmolarity without nonketotic hyperglycemic-hyperosmolar coma (NKHHC)",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.01",
+        "display": "Type 2 diabetes mellitus with hyperosmolarity with coma",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.10",
+        "display": "Type 2 diabetes mellitus with ketoacidosis without coma",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.11",
+        "display": "Type 2 diabetes mellitus with ketoacidosis with coma",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.21",
+        "display": "Type 2 diabetes mellitus with diabetic nephropathy",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.22",
+        "display": "Type 2 diabetes mellitus with diabetic chronic kidney disease",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.29",
+        "display": "Type 2 diabetes mellitus with other diabetic kidney complication",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.311",
+        "display": "Type 2 diabetes mellitus with unspecified diabetic retinopathy with macular edema",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.319",
+        "display": "Type 2 diabetes mellitus with unspecified diabetic retinopathy without macular edema",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3211",
+        "display": "Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3212",
+        "display": "Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3213",
+        "display": "Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3219",
+        "display": "Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3291",
+        "display": "Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3292",
+        "display": "Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3293",
+        "display": "Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3299",
+        "display": "Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3311",
+        "display": "Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3312",
+        "display": "Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3313",
+        "display": "Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3319",
+        "display": "Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3391",
+        "display": "Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3392",
+        "display": "Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3393",
+        "display": "Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3399",
+        "display": "Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3411",
+        "display": "Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3412",
+        "display": "Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3413",
+        "display": "Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3419",
+        "display": "Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3491",
+        "display": "Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3492",
+        "display": "Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3493",
+        "display": "Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3499",
+        "display": "Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3511",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3512",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3513",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3519",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3521",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3522",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3523",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3529",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3531",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3532",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3533",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3539",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3541",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3542",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3543",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3549",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3551",
+        "display": "Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3552",
+        "display": "Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3553",
+        "display": "Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3559",
+        "display": "Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3591",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3592",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3593",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.3599",
+        "display": "Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.36",
+        "display": "Type 2 diabetes mellitus with diabetic cataract",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.37X1",
+        "display": "Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, right eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.37X2",
+        "display": "Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, left eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.37X3",
+        "display": "Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, bilateral",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.37X9",
+        "display": "Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, unspecified eye",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.39",
+        "display": "Type 2 diabetes mellitus with other diabetic ophthalmic complication",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.40",
+        "display": "Type 2 diabetes mellitus with diabetic neuropathy, unspecified",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.41",
+        "display": "Type 2 diabetes mellitus with diabetic mononeuropathy",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.42",
+        "display": "Type 2 diabetes mellitus with diabetic polyneuropathy",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.43",
+        "display": "Type 2 diabetes mellitus with diabetic autonomic (poly)neuropathy",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.44",
+        "display": "Type 2 diabetes mellitus with diabetic amyotrophy",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.49",
+        "display": "Type 2 diabetes mellitus with other diabetic neurological complication",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.51",
+        "display": "Type 2 diabetes mellitus with diabetic peripheral angiopathy without gangrene",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.52",
+        "display": "Type 2 diabetes mellitus with diabetic peripheral angiopathy with gangrene",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.59",
+        "display": "Type 2 diabetes mellitus with other circulatory complications",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.610",
+        "display": "Type 2 diabetes mellitus with diabetic neuropathic arthropathy",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.618",
+        "display": "Type 2 diabetes mellitus with other diabetic arthropathy",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.620",
+        "display": "Type 2 diabetes mellitus with diabetic dermatitis",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.621",
+        "display": "Type 2 diabetes mellitus with foot ulcer",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.622",
+        "display": "Type 2 diabetes mellitus with other skin ulcer",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.628",
+        "display": "Type 2 diabetes mellitus with other skin complications",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.630",
+        "display": "Type 2 diabetes mellitus with periodontal disease",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.638",
+        "display": "Type 2 diabetes mellitus with other oral complications",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.641",
+        "display": "Type 2 diabetes mellitus with hypoglycemia with coma",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.649",
+        "display": "Type 2 diabetes mellitus with hypoglycemia without coma",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.65",
+        "display": "Type 2 diabetes mellitus with hyperglycemia",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.69",
+        "display": "Type 2 diabetes mellitus with other specified complication",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.8",
+        "display": "Type 2 diabetes mellitus with unspecified complications",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "E11.9",
+        "display": "Type 2 diabetes mellitus without complications",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "O24.111",
+        "display": "Pre-existing type 2 diabetes mellitus, in pregnancy, first trimester",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "O24.112",
+        "display": "Pre-existing type 2 diabetes mellitus, in pregnancy, second trimester",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "O24.113",
+        "display": "Pre-existing type 2 diabetes mellitus, in pregnancy, third trimester",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "O24.119",
+        "display": "Pre-existing type 2 diabetes mellitus, in pregnancy, unspecified trimester",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "O24.12",
+        "display": "Pre-existing type 2 diabetes mellitus, in childbirth",
+        "version": "2027"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "O24.13",
+        "display": "Pre-existing type 2 diabetes mellitus, in the puerperium",
+        "version": "2027"
+      }
+    ]
+  }
+}

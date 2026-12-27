@@ -1,0 +1,41 @@
+{
+  "resourceType": "ValueSet",
+  "id": "vsac-prediabetes",
+  "url": "http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1221.113",
+  "identifier": [
+    {
+      "system": "urn:ietf:rfc:3986",
+      "value": "urn:oid:2.16.840.1.113762.1.4.1221.113"
+    }
+  ],
+  "version": "20210416",
+  "name": "Prediabetes",
+  "title": "Prediabetes",
+  "status": "retired",
+  "publisher": "National Association of Community Health Centers",
+  "description": null,
+  "expansion": {
+    "timestamp": "2026-11-18T11:49:54-05:00",
+    "total": 3,
+    "contains": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "16896421000119107",
+        "display": "Prediabetes in mother during pregnancy (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "714628002",
+        "display": "Prediabetes (disorder)",
+        "version": "http://snomed.info/sct/731000124108/version/20260901"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "R73.03",
+        "display": "Prediabetes",
+        "version": "2027"
+      }
+    ]
+  }
+}

@@ -15,7 +15,7 @@ This project is a Break the Code class submission. The starter is [breakthecode_
 
 ## When this does not apply
 
-- Lab, trial, and plan work that stays in `fenotyper_v3`
+- Lab, trial, and plan work that stays in `fenotyper-backend`
 - Class exercises that stay on `breakthecode_p1` branch `Yona`
 
 ## Must
@@ -25,8 +25,7 @@ This project is a Break the Code class submission. The starter is [breakthecode_
 3. **Keep the entry points.** `launch.html`, `index.html`, `health.html`, and `.nojekyll` stay named that way. GitHub Pages remains the deploy. A build tool (Vite multi-page is fine) must still emit those named files.
 4. **Change starter files additively.** Provider launch uses `launch openid fhirUser` plus `user/*.read` scopes. Document the scope change in the README.
 5. **FHIR R4, reads only** against the EHR. No secrets in the browser: UMLS keys and any LLM keys never ship to Pages.
-6. **Document AI use.** Prompts go in `prompts/`, following the starter pattern. Commit messages describe the user-visible outcome.
-7. **Credit the starter** in the README.
+6. **Credit the starter** in the README.
 
 ## Must not
 

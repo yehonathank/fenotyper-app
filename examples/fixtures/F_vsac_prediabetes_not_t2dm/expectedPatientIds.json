@@ -1,0 +1,62 @@
+{
+  "fixture": "F_vsac_prediabetes_not_t2dm",
+  "phenotype": "Prediabetes VSAC ValueSet without Type 2 Diabetes VSAC ValueSet (include + exclude)",
+  "uscdi_class": "Problems",
+  "inclusion_valueset": {
+    "url": "http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1221.113",
+    "oid": "2.16.840.1.113762.1.4.1221.113",
+    "title": "Prediabetes",
+    "overlap_code": {
+      "system": "http://snomed.info/sct",
+      "code": "714628002",
+      "display": "Prediabetes (finding)"
+    }
+  },
+  "exclusion_valueset": {
+    "url": "http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.103.12.1021",
+    "oid": "2.16.840.1.113883.3.464.1003.103.12.1021",
+    "title": "Type II Diabetes",
+    "overlap_code": {
+      "system": "http://snomed.info/sct",
+      "code": "44054006",
+      "display": "Diabetes mellitus type 2 (disorder)"
+    }
+  },
+  "library_id": "EVsacPrediabetesNotT2dm",
+  "positives": [
+    {
+      "id": "080b069b-5108-46b6-ecef-6aacd3b9ef3f",
+      "why": "Has SNOMED 714628002 (Prediabetes) in inclusion ValueSet; no Type 2 Diabetes ValueSet coding"
+    },
+    {
+      "id": "20526ee7-17ba-b863-b5f1-776defcde2e6",
+      "why": "Has SNOMED 714628002 (Prediabetes) in inclusion ValueSet; no Type 2 Diabetes ValueSet coding"
+    },
+    {
+      "id": "2bbd76b7-e9a4-0597-7752-c228b9ffe6c1",
+      "why": "Has SNOMED 714628002 (Prediabetes) in inclusion ValueSet; no Type 2 Diabetes ValueSet coding"
+    }
+  ],
+  "hard_negatives": [
+    {
+      "id": "55133401-cd51-32bc-3046-82cb0a11d3da",
+      "why": "Has both Prediabetes and Type 2 Diabetes ValueSet members — inclusion alone would match; exclusion must make Case false"
+    },
+    {
+      "id": "7af5c7dd-377b-fca9-cd14-1bb0ed77c06e",
+      "why": "Has both Prediabetes and Type 2 Diabetes ValueSet members — exclusion must fire"
+    },
+    {
+      "id": "13bbd9ac-5c42-f173-5411-4e30e7da9e8d",
+      "why": "Has Type 2 Diabetes ValueSet coding (SNOMED 44054006) without Prediabetes — does not meet inclusion"
+    }
+  ],
+  "easy_negatives": [
+    {
+      "id": "06eb6dda-a918-928f-76cf-6bf370cf2014",
+      "why": "Knee ligament injuries; no diabetes/prediabetes coding — obvious out-of-cohort control"
+    }
+  ],
+  "assert_mode": "fixture_subjects",
+  "notes": "VSAC version of ladder-C clinical story; assert via --library-id EVsacPrediabetesNotT2dm."
+}

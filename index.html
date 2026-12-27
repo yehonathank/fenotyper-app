@@ -3,525 +3,240 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My record | SMART Patient App</title>
+  <title>Fenotyper</title>
+  <link rel="icon" href="./img/logo.webp?v=2" type="image/webp">
+  <link rel="stylesheet" href="./css/app.css?v=79">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-  <style>
-    :root {
-      --text: #1a1a1a;
-      --muted: #444;
-      --border: #c8c8c8;
-      --error: #8a1f1f;
-      --surface: #f7f7f5;
-    }
-
-    body {
-      font-family: Georgia, "Times New Roman", serif;
-      color: var(--text);
-      margin: 0 auto;
-      max-width: 40rem;
-      line-height: 1.5;
-      padding: 1.5rem 1rem 3rem;
-      font-size: 1.05rem;
-    }
-
-    h1 {
-      font-size: 1.75rem;
-      line-height: 1.2;
-      margin: 0 0 1rem;
-    }
-
-    h2 {
-      font-size: 1.2rem;
-      margin: 0 0 0.75rem;
-    }
-
-    p { margin: 0 0 0.75rem; }
-
-    a { color: #0b4f8a; }
-
-    .muted { color: var(--muted); }
-
-    .error {
-      color: var(--error);
-      border-left: 3px solid var(--error);
-      padding-left: 0.75rem;
-    }
-
-    #identity dl {
-      display: grid;
-      grid-template-columns: minmax(6rem, 8rem) 1fr;
-      gap: 0.35rem 1rem;
-      margin: 0;
-    }
-
-    #identity dt {
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    #identity dd { margin: 0; }
-
-    #results {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 0;
-    }
-
-    #results caption {
-      text-align: left;
-      font-weight: 700;
-      font-size: 1.2rem;
-      margin-bottom: 0.75rem;
-    }
-
-    #results th,
-    #results td {
-      text-align: left;
-      vertical-align: top;
-      padding: 0.65rem 0.5rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    #results th {
-      width: 8.5rem;
-      font-weight: 700;
-      color: var(--muted);
-      background: var(--surface);
-    }
-
-    #results .value { font-variant-numeric: tabular-nums; }
-
-    #results .date {
-      display: block;
-      margin-top: 0.2rem;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    #loading[hidden],
-    #signed-out[hidden],
-    #record[hidden],
-    #error[hidden],
-    #results-empty[hidden] {
-      display: none;
-    }
-
-    #sign-out {
-      display: inline-block;
-      margin-top: 1.5rem;
-    }
-
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    @media (max-width: 30rem) {
-      #identity dl {
-        grid-template-columns: 1fr;
-        gap: 0.15rem;
-      }
-
-      #identity dt { margin-top: 0.5rem; }
-
-      #results,
-      #results tbody,
-      #results tr,
-      #results th,
-      #results td {
-        display: block;
-        width: 100%;
-      }
-
-      #results thead { display: none; }
-
-      #results tr {
-        margin-bottom: 0.75rem;
-        border-bottom: 1px solid var(--border);
-        padding-bottom: 0.5rem;
-      }
-
-      #results th {
-        border-bottom: none;
-        padding-bottom: 0.15rem;
-      }
-
-      #results td {
-        border-bottom: none;
-        padding-top: 0.15rem;
-      }
-    }
-  </style>
 </head>
 <body>
-  <main>
-    <h1>My record</h1>
+  <p id="boot">Checking SMART sign-in…</p>
 
-    <section id="signed-out">
-      <p>Sign in as the patient to see your identity and recent results from the SMART sandbox.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
+  <div id="app-chrome" hidden>
+  <header class="topbar">
+    <button type="button" class="brand" id="brand-home" aria-label="Go to Authoring">
+      <img class="brand-logo" src="./img/logo.webp?v=2" width="48" height="48" alt="">
+      <div class="brand-text">
+        <strong>fenotyper</strong>
+        <span>FHIR-powered phenotype definition authoring</span>
+      </div>
+    </button>
+    <div class="user-menu">
+      <button type="button" class="user-menu-btn" id="user-menu-btn" aria-expanded="false" aria-haspopup="menu" aria-controls="user-menu-dropdown" aria-label="Account menu">
+        <svg class="user-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="8" r="3.25"></circle>
+          <path d="M5.2 19.2c.7-3.2 3.3-5 6.8-5s6.1 1.8 6.8 5"></path>
+        </svg>
+        <span class="identity" id="identity">clinician</span>
+      </button>
+      <div class="user-menu-dropdown" id="user-menu-dropdown" role="menu" hidden>
+        <a href="./health.html" role="menuitem">Health check</a>
+        <a href="./launch.html" id="sign-out" role="menuitem">Sign out</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="page-switch" id="page-switch" aria-label="Workspace pages">
+    <button type="button" class="page-switch-btn" data-page="authoring">Authoring</button>
+    <button type="button" class="page-switch-btn" data-page="patients">Patients<span class="page-unseen-dot" hidden aria-hidden="true"></span><span class="page-unseen-note" hidden>new data</span></button>
+    <button type="button" class="page-switch-btn" data-page="codesystems">Code Systems</button>
+    <button type="button" class="page-switch-btn" data-page="fhirserver">FHIR Server</button>
+    <button type="button" class="page-switch-btn" data-page="logs">Logs<span class="page-unseen-dot" hidden aria-hidden="true"></span><span class="page-unseen-note" hidden>new data</span></button>
+    <button type="button" class="page-switch-btn" data-page="about" aria-current="page">About</button>
+  </nav>
+
+  <div class="trio" id="trio">
+    <section class="work-panel is-list-open" id="panel-authoring" data-panel="authoring" hidden>
+      <header class="work-head">
+        <div class="work-title">
+          <h1>Definitions</h1>
+          <span class="list-count" id="authoring-count">0</span>
+          <button type="button" class="list-toggle" aria-expanded="true" aria-controls="authoring-list" aria-label="Hide existing definitions">
+            <span class="list-triangle" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+      <div class="item-list" id="authoring-list"></div>
+      <button type="button" class="add-btn panel-add is-soon" id="authoring-add" aria-disabled="true">+ new</button>
+      <div class="work-body">
+        <div class="placeholder" id="authoring-empty" hidden>
+          <h2>Definitions</h2>
+          <p>Open an A–H example, or use + new to write a definition by hand.</p>
+        </div>
+        <form class="card" id="author-form">
+          <div class="field md-field">
+            <div class="md-head">
+              <span>Definition markdown</span>
+              <div class="md-mode" role="group" aria-label="Markdown view">
+                <button type="button" class="md-mode-btn" id="md-mode-readable" aria-pressed="true">Preview</button>
+                <button type="button" class="md-mode-btn" id="md-mode-source" aria-pressed="false">Source</button>
+              </div>
+            </div>
+            <div id="query-markdown-view" class="md-rendered" tabindex="0" aria-label="Preview definition markdown"></div>
+            <textarea id="query-markdown" class="md-template" spellcheck="false" aria-label="Definition markdown" hidden></textarea>
+          </div>
+
+          <div class="field md-field" id="expected-field" hidden>
+            <div class="md-head">
+              <span>Expected outcome</span>
+            </div>
+            <div id="expected-markdown-view" class="md-rendered md-rendered-compact" tabindex="0" aria-label="Preview expected outcome markdown"></div>
+          </div>
+
+          <div class="cql-panel" id="cql-panel">
+            <div class="field-label"><span>Case CQL</span></div>
+            <p class="lede" id="cql-note">Existing examples load their Case library from the app files. You can edit this CQL by hand.</p>
+            <textarea id="query-cql" class="cql-template" spellcheck="false" aria-label="Case CQL"></textarea>
+          </div>
+
+          <p class="form-actions">
+            <button class="primary" type="submit">Save draft</button>
+            <button class="secondary" type="button" id="apply-definition">Apply definition</button>
+            <button class="secondary" type="button" id="reset-form">Clear draft</button>
+            <button class="danger icon-x" type="button" id="delete-definition" aria-label="Delete">×</button>
+          </p>
+          <p class="status" id="form-status" role="status"></p>
+        </form>
+      </div>
     </section>
 
-    <p id="loading" class="muted" hidden>Loading your record…</p>
+    <section class="work-panel" id="panel-patients" data-panel="patients" hidden>
+      <header class="work-head">
+        <div class="work-title">
+          <h1>Patients</h1>
+          <span class="list-count" id="patients-count">0</span>
+        </div>
+      </header>
+      <div class="page-dropdown" id="patients-dropdown">
+        <p class="lede" id="patients-note">No definition is applied. Patient records load from the signed-in FHIR server after SMART authorization.</p>
+        <div class="work-body" id="patients-body"></div>
+      </div>
+    </section>
 
-    <section id="record" hidden aria-live="polite">
-      <h2>Identity</h2>
-      <div id="identity"></div>
+    <section class="work-panel" id="panel-codesystems" data-panel="codesystems" hidden>
+      <header class="work-head">
+        <div class="work-title">
+          <h1>Code Systems</h1>
+          <span class="list-count" id="codesystems-count">0</span>
+        </div>
+      </header>
+      <div class="page-dropdown" id="codesystems-dropdown">
+        <div class="work-body" id="codesystems-body"></div>
+      </div>
+    </section>
 
-      <section aria-labelledby="results-heading" style="margin-top: 1.75rem;">
-        <h2 id="results-heading">Recent results</h2>
-        <p id="results-empty" class="muted" hidden>
-          This sandbox patient has no matching observations.
+    <section class="work-panel" id="panel-fhirserver" data-panel="fhirserver" hidden>
+      <header class="work-head">
+        <div class="work-title">
+          <h1>FHIR Server</h1>
+          <span class="list-count" id="fhirserver-count">0</span>
+        </div>
+      </header>
+      <div class="page-dropdown" id="fhirserver-dropdown">
+        <div class="work-body" id="fhirserver-body"></div>
+      </div>
+    </section>
+
+    <section class="work-panel" id="panel-logs" data-panel="logs" hidden>
+      <header class="work-head">
+        <div class="work-title">
+          <h1>Session Server Logs</h1>
+        </div>
+      </header>
+      <div class="work-body" id="logs-body"></div>
+    </section>
+
+    <section class="work-panel is-full" id="panel-about" data-panel="about">
+      <header class="work-head">
+        <div class="work-title">
+          <h1>About</h1>
+        </div>
+      </header>
+      <div class="work-body" id="about-body">
+        <h2 class="about-flow-title">Phenotype</h2>
+        <p class="about-copy">A phenotype is the observable expression of a trait, such as a disease, stature, or blood type. In biomedical research it is a measurable biological, behavioral, or cognitive marker that is found more often in people with a condition than in the general population.</p>
+        <h2 class="about-flow-title">Computable Phenotype</h2>
+        <p class="about-copy">A computable phenotype is a clinical condition, characteristic, or set of clinical features that can be determined solely from data in electronic health records and related healthcare data sources. It does not require chart review or interpretation by a clinician.</p>
+        <h2 class="about-flow-title">Computable Phenotype Definition</h2>
+        <p class="about-copy">A computable phenotype definition is a specification for identifying patients or populations with a given characteristic or condition from electronic health records, using data that are routinely collected there or in related sources. It consists of data elements and logical expressions, such as AND, OR, and NOT, that a computer can interpret and execute. These definitions often rely on value sets: lists of codes from standardized medical vocabularies that indicate a condition, drug exposure, or other clinical phenomenon of interest.</p>
+        <p class="about-source">Source: Richesson RL, Wiley LK, Gold S, Rasmussen L, for the NIH Pragmatic Trials Collaboratory Electronic Health Records Core. Definitions. <cite>Electronic Health Records–Based Phenotyping</cite>. Rethinking Clinical Trials: A Living Textbook of Pragmatic Clinical Trials. <a href="https://rethinkingclinicaltrials.org/chapters/conduct/electronic-health-records-based-phenotyping/definitions/" target="_blank" rel="noopener noreferrer">https://rethinkingclinicaltrials.org/chapters/conduct/electronic-health-records-based-phenotyping/definitions/</a></p>
+        <h2 class="about-flow-title">Fenotyper</h2>
+        <p class="about-copy">Fenotyper is a workspace for writing a computable phenotype definition, then checking that definition against FHIR patient records. For now it is a proof of concept showcasing ready-made computable phenotypes definitions executed on synthetic patient data.</p>
+        <h2 class="about-flow-title">How do I use Fenotyper?</h2>
+        <ol class="about-vision">
+          <li class="about-vision-step">
+            <span class="step-num" aria-hidden="true">1</span>
+            <div class="about-vision-card">
+              <h3>Describe Base and Case in natural language</h3>
+              <p>Write who belongs in the phenotype in plain clinical language, before codes or CQL.</p>
+              <div class="about-vision-pair">
+                <div class="about-vision-part">
+                  <strong>Base</strong>
+                  <p>The broader clinical group the definition starts from, such as people with type 2 diabetes.</p>
+                </div>
+                <div class="about-vision-part">
+                  <strong>Case</strong>
+                  <p>The yes-or-no rule for one patient: true when every inclusion holds and no exclusion holds.</p>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li class="about-vision-step">
+            <span class="step-num" aria-hidden="true">2</span>
+            <div class="about-vision-card">
+              <h3>Agree on vocabulary and logic</h3>
+              <p>Human and AI work together to bind each criterion to Code Systems value sets, then write the CQL that implements Base and Case.</p>
+            </div>
+          </li>
+          <li class="about-vision-step">
+            <span class="step-num" aria-hidden="true">3</span>
+            <div class="about-vision-card">
+              <h3>Compile CQL to ELM and evaluate</h3>
+              <p>When the definition is ready to run, Fenotyper translates the CQL to ELM and evaluates Case against FHIR patient records.</p>
+            </div>
+          </li>
+          <li class="about-vision-step">
+            <span class="step-num" aria-hidden="true">4</span>
+            <div class="about-vision-card">
+              <h3>Review patient matches and revise</h3>
+              <p>Match and Non-match update after each run. Keep editing the definition until the cohort is ready.</p>
+              <p class="about-vision-loop">Then return to vocabulary and logic, or to the natural-language Base and Case.</p>
+            </div>
+          </li>
+          <li class="about-vision-step">
+            <span class="step-num" aria-hidden="true">5</span>
+            <div class="about-vision-card">
+              <h3>Export a PhEMA package</h3>
+              <p>The finished output is a FHIR document Bundle: a Composition names the Phenotype Entry Point, CQL Libraries define Case, and ValueSets hold the bound codes.</p>
+            </div>
+          </li>
+        </ol>
+        <p class="form-actions about-actions">
+          <button type="button" class="primary" id="about-open-authoring">Open Authoring</button>
         </p>
-        <table id="results">
-          <caption class="visually-hidden">Height, blood pressure, HDL, and LDL</caption>
-          <thead>
-            <tr>
-              <th scope="col">Result</th>
-              <th scope="col">Value</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Height</th>
-              <td id="result-height" class="value">Not recorded</td>
-            </tr>
-            <tr>
-              <th scope="row">Blood pressure</th>
-              <td id="result-bp" class="value">Not recorded</td>
-            </tr>
-            <tr>
-              <th scope="row">HDL</th>
-              <td id="result-hdl" class="value">Not recorded</td>
-            </tr>
-            <tr>
-              <th scope="row">LDL</th>
-              <td id="result-ldl" class="value">Not recorded</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      </div>
     </section>
 
-    <p id="error" class="error" hidden role="alert"></p>
-  </main>
-  <script>
-    var LOINC = {
-      height: "8302-2",
-      bpPanel: "85354-9",
-      systolic: "8480-6",
-      diastolic: "8462-4",
-      hdl: "2085-9",
-      ldl: "13457-7"
-    };
+  </div>
 
-    var OBS_CODES = [
-      LOINC.height,
-      LOINC.bpPanel,
-      LOINC.systolic,
-      LOINC.diastolic,
-      LOINC.hdl,
-      LOINC.ldl
-    ].join(",");
+  <dialog class="confirm-dialog" id="definition-delete-dialog">
+    <form method="dialog">
+      <p id="definition-delete-message">Delete this definition?</p>
+      <p class="form-actions">
+        <button class="secondary" type="submit" value="cancel">Cancel</button>
+        <button class="danger" type="submit" value="delete">Delete</button>
+      </p>
+    </form>
+  </dialog>
 
-    var params = new URLSearchParams(location.search);
-    var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+  <dialog class="coming-soon-dialog" id="coming-soon-dialog" tabindex="-1">
+    <p>Coming soon :-)</p>
+  </dialog>
 
-    if (cameBackFromAuth) {
-      document.getElementById("signed-out").hidden = true;
-      document.getElementById("loading").hidden = false;
-    }
+  </div>
 
-    FHIR.oauth2.ready()
-      .then(function (client) {
-        document.getElementById("signed-out").hidden = true;
-        document.getElementById("loading").hidden = false;
-        return loadRecord(client);
-      })
-      .then(showRecord)
-      .catch(function (error) {
-        document.getElementById("loading").hidden = true;
-        if (cameBackFromAuth) showError(error);
-      });
-
-    document.getElementById("sign-out").addEventListener("click", function (event) {
-      event.preventDefault();
-      sessionStorage.clear();
-      location.href = "./";
-    });
-
-    // Reads Patient for the signed-in person, then Observation for the four
-    // result rows. The student should see identity first, then Height, Blood
-    // pressure, HDL, and LDL (or "Not recorded" / empty state).
-    function loadRecord(client) {
-      return client.patient.read().then(function (patient) {
-        return loadObservations(client).then(function (observations) {
-          return {
-            patient: patient,
-            observations: observations.resources,
-            observationError: observations.error
-          };
-        });
-      });
-    }
-
-    // Requests Observation?patient={id}&code=... for height, BP, HDL, and LDL.
-    // Returns the Bundle entries so pickLatest can use effectiveDateTime/issued.
-    // A failed search becomes a plain-language error; the patient still renders.
-    function loadObservations(client) {
-      var patientId = client.patient.id;
-      var path = "Observation?patient=" + encodeURIComponent(patientId)
-        + "&code=" + encodeURIComponent(OBS_CODES)
-        + "&_count=50";
-
-      return client.request(path)
-        .then(function (bundle) {
-          var resources = ((bundle && bundle.entry) || [])
-            .map(function (entry) { return entry.resource; })
-            .filter(Boolean);
-          return { resources: resources, error: null };
-        })
-        .catch(function () {
-          return {
-            resources: [],
-            error: "Could not load observations from the sandbox. Your identity is still shown below."
-          };
-        });
-    }
-
-    // Fills identity and the Recent results table. Missing values stay
-    // "Not recorded". An empty Bundle shows the sandbox empty-state message.
-    function showRecord(data) {
-      document.getElementById("loading").hidden = true;
-      document.getElementById("record").hidden = false;
-
-      showIdentity(data.patient);
-      showResults(data.observations, data.observationError);
-    }
-
-    // Reads Patient.name, gender, and birthDate. Name handling stays defensive:
-    // name is a list and given may be missing. Age comes from birthDate.
-    function showIdentity(patient) {
-      var holder = document.getElementById("identity");
-      holder.textContent = "";
-
-      var dl = document.createElement("dl");
-      addIdentityRow(dl, "Name", formatName(patient));
-      addIdentityRow(dl, "Gender", patient.gender || "Not recorded");
-      addIdentityRow(dl, "Birth date", patient.birthDate || "Not recorded");
-      addIdentityRow(dl, "Age", formatAge(patient.birthDate));
-      holder.appendChild(dl);
-    }
-
-    function addIdentityRow(dl, label, value) {
-      var dt = document.createElement("dt");
-      dt.textContent = label;
-      var dd = document.createElement("dd");
-      dd.textContent = value;
-      dl.appendChild(dt);
-      dl.appendChild(dd);
-    }
-
-    // Maps the four LOINC rows onto the table. Blood pressure prefers panel
-    // 85354-9 components 8480-6 / 8462-4, then falls back to separate obs.
-    function showResults(resources, observationError) {
-      var emptyNode = document.getElementById("results-empty");
-      var table = document.getElementById("results");
-
-      if (observationError) {
-        showError(observationError);
-      }
-
-      if (!resources.length && !observationError) {
-        emptyNode.hidden = false;
-        table.hidden = true;
-        setResultCell("result-height", "Not recorded", null);
-        setResultCell("result-bp", "Not recorded", null);
-        setResultCell("result-hdl", "Not recorded", null);
-        setResultCell("result-ldl", "Not recorded", null);
-        return;
-      }
-
-      emptyNode.hidden = true;
-      table.hidden = false;
-
-      var height = pickLatest(resources, LOINC.height);
-      setResultCell("result-height", formatQuantity(height), resultDate(height));
-
-      var bp = formatBloodPressure(resources);
-      setResultCell("result-bp", bp.text, bp.date);
-
-      var hdl = pickLatest(resources, LOINC.hdl);
-      setResultCell("result-hdl", formatQuantity(hdl), resultDate(hdl));
-
-      var ldl = pickLatest(resources, LOINC.ldl);
-      setResultCell("result-ldl", formatQuantity(ldl), resultDate(ldl));
-    }
-
-    // Writes the number+unit (or "Not recorded") and optional date into one cell.
-    function setResultCell(id, text, dateText) {
-      var cell = document.getElementById(id);
-      cell.textContent = "";
-      var value = document.createElement("span");
-      value.textContent = text;
-      cell.appendChild(value);
-      if (dateText) {
-        var date = document.createElement("span");
-        date.className = "date";
-        date.textContent = "Recorded " + dateText;
-        cell.appendChild(date);
-      }
-    }
-
-    // Prefers BP panel 85354-9 and reads systolic/diastolic from component.
-    // If the panel is missing, uses the latest separate 8480-6 and 8462-4 rows.
-    function formatBloodPressure(resources) {
-      var panel = pickLatest(resources, LOINC.bpPanel);
-      if (panel) {
-        var systolic = componentQuantity(panel, LOINC.systolic);
-        var diastolic = componentQuantity(panel, LOINC.diastolic);
-        if (systolic && diastolic) {
-          return {
-            text: systolic.value + "/" + diastolic.value + " " + (systolic.unit || diastolic.unit || "mmHg"),
-            date: resultDate(panel)
-          };
-        }
-      }
-
-      var sysObs = pickLatest(resources, LOINC.systolic);
-      var diaObs = pickLatest(resources, LOINC.diastolic);
-      var sys = quantityParts(sysObs);
-      var dia = quantityParts(diaObs);
-      if (sys && dia) {
-        var newer = observationTime(sysObs) >= observationTime(diaObs) ? sysObs : diaObs;
-        return {
-          text: sys.value + "/" + dia.value + " " + (sys.unit || dia.unit || "mmHg"),
-          date: resultDate(newer)
-        };
-      }
-      if (sys) {
-        return { text: sys.value + "/— " + (sys.unit || "mmHg"), date: resultDate(sysObs) };
-      }
-      if (dia) {
-        return { text: "—/" + dia.value + " " + (dia.unit || "mmHg"), date: resultDate(diaObs) };
-      }
-      return { text: "Not recorded", date: null };
-    }
-
-    // Among Observations whose code (or component) matches the LOINC code,
-    // returns the one with the newest effectiveDateTime or issued.
-    function pickLatest(resources, code) {
-      var matches = resources.filter(function (resource) {
-        return resourceHasCode(resource, code);
-      });
-      if (!matches.length) return null;
-      matches.sort(function (a, b) {
-        return observationTime(b) - observationTime(a);
-      });
-      return matches[0];
-    }
-
-    function resourceHasCode(resource, code) {
-      var codings = ((resource.code && resource.code.coding) || []);
-      return codings.some(function (coding) { return coding.code === code; });
-    }
-
-    function observationTime(resource) {
-      var raw = resource.effectiveDateTime || resource.issued || "";
-      var time = Date.parse(raw);
-      return isNaN(time) ? 0 : time;
-    }
-
-    // Reads valueQuantity.value and valueQuantity.unit from one Observation.
-    function formatQuantity(resource) {
-      var parts = quantityParts(resource);
-      if (!parts) return "Not recorded";
-      return parts.value + (parts.unit ? " " + parts.unit : "");
-    }
-
-    function quantityParts(resource) {
-      if (!resource || !resource.valueQuantity || resource.valueQuantity.value == null) {
-        return null;
-      }
-      return {
-        value: resource.valueQuantity.value,
-        unit: resource.valueQuantity.unit || resource.valueQuantity.code || ""
-      };
-    }
-
-    // Reads a BP component's valueQuantity for systolic or diastolic LOINC.
-    function componentQuantity(resource, code) {
-      var components = resource.component || [];
-      for (var i = 0; i < components.length; i += 1) {
-        var coding = ((components[i].code && components[i].code.coding) || []);
-        var match = coding.some(function (item) { return item.code === code; });
-        if (match && components[i].valueQuantity && components[i].valueQuantity.value != null) {
-          return {
-            value: components[i].valueQuantity.value,
-            unit: components[i].valueQuantity.unit || components[i].valueQuantity.code || ""
-          };
-        }
-      }
-      return null;
-    }
-
-    // Prefers effectiveDateTime, then issued, formatted for the patient.
-    function resultDate(resource) {
-      if (!resource) return null;
-      var raw = resource.effectiveDateTime || resource.issued;
-      if (!raw) return null;
-      var date = new Date(raw);
-      if (isNaN(date.getTime())) return raw.slice(0, 10);
-      return date.toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric"
-      });
-    }
-
-    // FHIR name is a list. Prefer official, then first. Use text, else given+family.
-    // Never assume name[0].given exists.
-    function formatName(patient) {
-      var names = Array.isArray(patient.name) ? patient.name : [];
-      var name = names.filter(function (item) { return item.use === "official"; })[0] || names[0];
-      if (!name) return "Name not recorded";
-      if (name.text) return name.text;
-      var given = Array.isArray(name.given) ? name.given.join(" ") : "";
-      return (given + " " + (name.family || "")).trim() || "Name not recorded";
-    }
-
-    function formatAge(birthDate) {
-      if (!birthDate) return "Not recorded";
-      var parts = birthDate.split("-");
-      var year = Number(parts[0]);
-      var month = Number(parts[1] || 1) - 1;
-      var day = Number(parts[2] || 1);
-      if (!year) return "Not recorded";
-      var today = new Date();
-      var age = today.getFullYear() - year;
-      if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) {
-        age -= 1;
-      }
-      return age + " years";
-    }
-
-    function showError(error) {
-      var node = document.getElementById("error");
-      node.hidden = false;
-      node.textContent = (error && error.message) || String(error);
-    }
-  </script>
+  <script src="./js/templates.js?v=33"></script>
+  <script src="./js/examples.js?v=27"></script>
+  <script src="./js/markdown.js?v=35"></script>
+  <script src="./js/app.js?v=69"></script>
 </body>
 </html>

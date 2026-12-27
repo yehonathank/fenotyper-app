@@ -1,0 +1,59 @@
+{
+  "fixture": "G_vsac_asthma_age40",
+  "phenotype": "VSAC Asthma ValueSet 2.16.840.1.113762.1.4.1200.49 (SNOMED 195967001 — Asthma (disorder)) AND current age >= 40 via AgeHelpers",
+  "uscdi_class": "Problems + Patient demography (birthDate)",
+  "valueset": {
+    "url": "http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1200.49",
+    "oid": "2.16.840.1.113762.1.4.1200.49",
+    "title": "Asthma",
+    "overlap_code": {
+      "system": "http://snomed.info/sct",
+      "code": "195967001",
+      "display": "Asthma (disorder)"
+    }
+  },
+  "age_criterion": {
+    "min_years": 40,
+    "source": "Patient.birthDate",
+    "helper_library": "AgeHelpers",
+    "notes": "No age CodeSystem or ValueSet — AgeInYears() from birthDate at evaluate time"
+  },
+  "library_id": "GVsacAsthmaAge40",
+  "helper_library_id": "AgeHelpers",
+  "positives": [
+    {
+      "id": "7811dc30-8c86-8164-6c33-6b6f464745ef",
+      "why": "Condition SNOMED 195967001 (Asthma (disorder)) in VSAC Asthma; birthDate 1970-05-28 → age ~56 (>= 40)"
+    },
+    {
+      "id": "9661a432-4630-2cd9-142c-386845fae837",
+      "why": "Condition SNOMED 195967001 (Asthma (disorder)) in VSAC Asthma; birthDate 1978-03-24 → age ~48 (>= 40)"
+    },
+    {
+      "id": "f95a6723-14a5-c4b6-78df-fa97f7ab361c",
+      "why": "Condition SNOMED 195967001 (Asthma (disorder)) in VSAC Asthma; birthDate 1986-09-29 → age ~40 (boundary inclusive)"
+    }
+  ],
+  "hard_negatives": [
+    {
+      "id": "46ee9d82-b52c-856d-069b-5064ff052225",
+      "why": "Has VSAC Asthma (SNOMED 195967001) but birthDate 1996-07-26 → age ~30 (< 40) — valueset match alone must not pass"
+    },
+    {
+      "id": "922fb35e-148d-9e82-7e65-bfa05e3b3515",
+      "why": "Has VSAC Asthma (SNOMED 195967001) but birthDate 1987-01-25 → age ~39 (< 40) — one year under threshold"
+    },
+    {
+      "id": "9255b577-57ec-5114-269d-ae0e5e12f290",
+      "why": "Has VSAC Asthma (SNOMED 195967001) but birthDate 2007-06-04 → age ~19 (< 40) — young adult with asthma"
+    }
+  ],
+  "easy_negatives": [
+    {
+      "id": "06eb6dda-a918-928f-76cf-6bf370cf2014",
+      "why": "Knee ligament injuries; no asthma ValueSet coding; age ~8 — obvious out-of-cohort control"
+    }
+  ],
+  "assert_mode": "fixture_subjects",
+  "notes": "Synthea UUIDs; assert via --library-id GVsacAsthmaAge40 after uploading AgeHelpers + Case + Asthma ValueSet."
+}
