@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fenotyper</title>
   <link rel="icon" href="./img/logo.webp?v=2" type="image/webp">
-  <link rel="stylesheet" href="./css/app.css?v=90">
+  <link rel="stylesheet" href="./css/app.css?v=91">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body>
@@ -78,8 +78,14 @@
 
           <div class="cql-panel" id="cql-panel">
             <div class="field-label"><span>Case CQL</span></div>
-            <p class="lede" id="cql-note">Example C includes its Case library. Apply on this sandbox demo uses FHIR Condition reads for the SNOMED codes in that Case.</p>
+            <p class="lede" id="cql-note">Existing examples load their Case library from the app files. You can edit this CQL by hand.</p>
             <textarea id="query-cql" class="cql-template" spellcheck="false" aria-label="Case CQL"></textarea>
+          </div>
+
+          <div class="fhir-query-panel" id="fhir-query-panel" hidden>
+            <div class="field-label"><span>FHIR API query</span></div>
+            <p class="lede" id="fhir-query-note">Apply runs these authorized FHIR R4 searches on the signed-in sandbox, then splits Match and Non-match from the Condition subjects.</p>
+            <pre id="query-fhir" class="fhir-query" aria-label="FHIR API query"></pre>
           </div>
 
           <p class="form-actions">
@@ -231,6 +237,6 @@
   <script src="./js/templates.js?v=34"></script>
   <script src="./js/examples.js?v=29"></script>
   <script src="./js/markdown.js?v=36"></script>
-  <script src="./js/app.js?v=73"></script>
+  <script src="./js/app.js?v=74"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ Seeded from [yehonathank/breakthecode_p1](https://github.com/yehonathank/breakth
 | `.nojekyll` | Starter GitHub Pages marker. |
 | `README.md` | Starter README, with submission credit added. |
 | `css/app.css`, `js/app.js`, `js/templates.js` | New Fenotyper frontend. Blank authoring starts from a hand-written template. |
-| `examples/` | Copied as-is from `fenotyper-backend` lab fixtures and CQL for cases A–H. Pages loads example C; the local HAPI project loads A–H. |
+| `examples/` | Copied as-is from `fenotyper-backend` lab fixtures and CQL for cases A–H. Pages loads example C. |
 
 Instructor starter commits are by Will L (and related class commits). Do not rewrite that history.
 
@@ -33,7 +33,7 @@ Copied or planned from the local `fenotyper-backend` workspace. Nothing from tha
 | SyntaxGate setup | `demo/syntax_gate/run_syntax_gate.mjs` | Not copied yet |
 | PhEMA contract | `lab/phema/` | Not copied yet |
 
-Secrets (UMLS API key), Synthea output, and the HAPI Docker lab stay in `fenotyper-backend`. They do not ship here.
+Secrets (UMLS API key), Synthea output, and the local Docker lab stay in `fenotyper-backend`. They do not ship here.
 
 ## Training repo
 

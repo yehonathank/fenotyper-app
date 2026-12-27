@@ -8,8 +8,6 @@ GitHub Pages and the SMART sandbox load one FHIR-fit example:
 - Inclusion SNOMED `714628002`
 - Exclusion SNOMED `44054006`
 
-The local HAPI project on this computer loads the full A–H catalog, helper libraries, and the committed VSAC snapshots used by E–H.
-
 Each case has:
 
 - `fixtures/<case>/phenotype.md` — the human + AI Case template
@@ -18,4 +16,4 @@ Each case has:
 
 Shared helper libraries live in `cql/_shared/`. Case G also uses `cql/G_vsac_asthma_age40/AgeHelpers.cql`. ValueSet snapshots used by E–H stay in `terminology/vsac/` so the relative links in those markdown files still resolve.
 
-`catalog.json` is the list the frontend can load. The signed-in FHIR server decides which entries appear.
+`catalog.json` is the list the frontend can load. GitHub Pages loads example C from that catalog.

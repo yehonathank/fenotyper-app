@@ -101,6 +101,8 @@
     els.mdModeSource = document.getElementById("md-mode-source");
     els.cqlPanel = document.getElementById("cql-panel");
     els.cql = document.getElementById("query-cql");
+    els.fhirQueryPanel = document.getElementById("fhir-query-panel");
+    els.fhirQuery = document.getElementById("query-fhir");
     els.status = document.getElementById("form-status");
     els.identity = document.getElementById("identity");
     els.signOut = document.getElementById("sign-out");
@@ -182,7 +184,7 @@
       if (aboutEvalCopy) {
         aboutEvalCopy.textContent = "When the definition is ready to run, Fenotyper searches the signed-in FHIR server for the Condition codes in example C and splits Match and Non-match.";
       }
-      if (cqlNote) cqlNote.textContent = "Example C includes its Case library. Apply on this sandbox demo uses FHIR Condition reads for the SNOMED codes in that Case.";
+      if (cqlNote) cqlNote.textContent = "This sandbox demo checks Case with FHIR API searches.";
     }
   }
 
@@ -245,6 +247,7 @@
       setMarkdownMode("source");
     });
     els.cql.addEventListener("input", function () {
+      if (!isLocalHapiSession()) return;
       if (!readFormIntoState()) return;
       persistWorkspace();
     });
@@ -567,8 +570,25 @@
 
   function renderCqlPanel() {
     var item = currentAuthoring();
-    els.cqlPanel.hidden = !item;
+    var sandbox = !isLocalHapiSession();
+    els.cqlPanel.hidden = !item || sandbox;
+    if (els.fhirQueryPanel) els.fhirQueryPanel.hidden = !item || !sandbox;
+    if (sandbox) {
+      if (els.fhirQuery) els.fhirQuery.textContent = item ? sandboxFhirQueryText() : "";
+      return;
+    }
     els.cql.value = item ? (item.caseCql || "") : "";
+  }
+
+  function sandboxFhirQueryText() {
+    return [
+      "GET Condition?code=714628002&_count=150",
+      "GET Condition?code=44054006&_count=150",
+      "",
+      "Follow each Bundle next link on the signed-in FHIR server.",
+      "Match: the Patient is a subject of a Prediabetes Condition (SNOMED 714628002)",
+      "and is not a subject of a type 2 diabetes Condition (SNOMED 44054006)."
+    ].join("\n");
   }
 
   function formatLibraries(libraries) {
@@ -581,7 +601,7 @@
     var item = currentAuthoring();
     if (!item) return false;
     item.markdown = els.markdown.value;
-    item.caseCql = els.cql.value;
+    if (isLocalHapiSession()) item.caseCql = els.cql.value;
     if (!item.example && markdownLabel(item.markdown)) item.label = markdownLabel(item.markdown);
     return true;
   }
@@ -599,6 +619,12 @@
     var markdown = String((item && item.markdown) || "").trim();
     var cql = String((item && item.caseCql) || "").trim();
     if (!markdown) return "Write the definition markdown.";
+    if (!isLocalHapiSession()) {
+      if (!isPagesPrediabetesDemo(item)) {
+        return "Apply on this sandbox demo works for C — Prediabetes without type 2 diabetes.";
+      }
+      return "";
+    }
     if (!cql) return "Write or load the CQL Case library for this definition.";
     if (!/library\s+\S+\s+version\s+'[^']+'/.test(cql)) {
       return "CQL needs a library header, such as library CaseName version '0.1.0'.";
@@ -1879,7 +1905,8 @@
         key: item.key,
         label: markdownLabel(item.markdown) || item.label,
         markdown: item.markdown,
-        caseCql: item.caseCql,
+        caseCql: "",
+        fhirQuery: sandboxFhirQueryText(),
         libraries: []
       };
       persistWorkspace();
@@ -2373,20 +2400,21 @@
         });
       }
       return Promise.all(entries.map(function (entry) {
+        var cqlFetch = isLocalHapiSession() ? fetchExampleText(entry.cql) : Promise.resolve("");
         return Promise.all([
           fetchExampleText(entry.markdown),
-          fetchExampleText(entry.cql)
+          cqlFetch
         ]).then(function (parts) {
           var saved = savedByKey[entry.key] || {};
           return {
             key: entry.key,
             label: entry.label,
             markdown: saved.markdown || parts[0],
-            caseCql: saved.caseCql || parts[1],
+            caseCql: isLocalHapiSession() ? (saved.caseCql || parts[1]) : "",
             originalMarkdown: parts[0],
             originalCql: parts[1],
             markdownPath: "examples/" + entry.markdown,
-            cqlPath: "examples/" + entry.cql,
+            cqlPath: isLocalHapiSession() ? "examples/" + entry.cql : "",
             libraries: saved.libraries || null,
             example: true
           };
