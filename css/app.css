@@ -288,6 +288,14 @@ button.brand:focus-visible {
   -webkit-overflow-scrolling: touch;
 }
 
+.page-switch-sep {
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 1px;
+  margin: 0.45rem 0.4rem 0.55rem;
+  background: var(--line);
+}
+
 .page-switch-btn {
   position: relative;
   flex: 0 0 auto;

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fenotyper</title>
   <link rel="icon" href="./img/logo.webp?v=2" type="image/webp">
-  <link rel="stylesheet" href="./css/app.css?v=87">
+  <link rel="stylesheet" href="./css/app.css?v=88">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body>
@@ -36,12 +36,13 @@
   </header>
 
   <nav class="page-switch" id="page-switch" aria-label="Workspace pages">
+    <button type="button" class="page-switch-btn" data-page="about" aria-current="page">About</button>
+    <span class="page-switch-sep" aria-hidden="true"></span>
     <button type="button" class="page-switch-btn" data-page="authoring">Authoring</button>
     <button type="button" class="page-switch-btn" data-page="patients">Patients<span class="page-unseen-dot" hidden aria-hidden="true"></span><span class="page-unseen-note" hidden>new data</span></button>
     <button type="button" class="page-switch-btn" data-page="codesystems">Code Systems</button>
     <button type="button" class="page-switch-btn" data-page="fhirserver">FHIR Server</button>
     <button type="button" class="page-switch-btn" data-page="logs">Logs<span class="page-unseen-dot" hidden aria-hidden="true"></span><span class="page-unseen-note" hidden>new data</span></button>
-    <button type="button" class="page-switch-btn" data-page="about" aria-current="page">About</button>
   </nav>
 
   <div class="trio" id="trio">
