@@ -15,7 +15,7 @@ Seeded from [yehonathank/breakthecode_p1](https://github.com/yehonathank/breakth
 | `.nojekyll` | Starter GitHub Pages marker. |
 | `README.md` | Starter README, with submission credit added. |
 | `css/app.css`, `js/app.js`, `js/templates.js` | New Fenotyper frontend. Blank authoring starts from a hand-written template. |
-| `examples/` | Copied as-is from `fenotyper-backend` lab fixtures and CQL for cases A–H. Pages loads example C. |
+| `examples/` | Example C, copied from the `fenotyper-backend` lab fixtures. `Case.py` was written for this app to show the decision. |
 
 Instructor starter commits are by Will L (and related class commits). Do not rewrite that history.
 
@@ -27,9 +27,8 @@ Copied or planned from the local `fenotyper-backend` workspace. Nothing from tha
 |-------|------------------------|---------------------|
 | Starter-code rule | `.cursor/rules/btc-starter-code.mdc` | Copied |
 | App architecture | `docs/plans/fenotyper-app-architecture.md` | Not copied yet (lives in the backend) |
-| VSAC ValueSet snapshots | `lab/terminology/vsac/` | Copied into `examples/terminology/vsac/` so example markdown links resolve |
-| Gold CQL A–H | `lab/cql/` | Copied into `examples/cql/` |
-| Shared helpers | `lab/cql/_shared/` | Copied into `examples/cql/_shared/` |
+| Example C definition | `lab/fixtures/C_broad_prediabetes/phenotype.md` | Copied into `examples/fixtures/` |
+| CQL, value sets and examples A–H | `lab/` | On the `hapi-main` branch only |
 | SyntaxGate setup | `demo/syntax_gate/run_syntax_gate.mjs` | Not copied yet |
 | PhEMA contract | `lab/phema/` | Not copied yet |
 
@@ -37,4 +36,4 @@ Secrets (UMLS API key), Synthea output, and the local Docker lab stay in `fenoty
 
 ## Training repo
 
-Class exercises stay on `breakthecode_p1`. This repo is the submission.
+Class exercises stay on `breakthecode_p1`. The `main` branch of this repo is the submission, and `hapi-main` is the product version.

@@ -1,19 +1,12 @@
-# Existing phenotype examples
+# Example definition
 
-These files are the lab phenotype definitions copied into this app.
+The app loads one definition, **C — Prediabetes without type 2 diabetes**, because the SMART sandbox has patients who fit it.
 
-GitHub Pages and the SMART sandbox load one FHIR-fit example:
+- Inclusion: SNOMED `714628002`
+- Exclusion: SNOMED `44054006`
 
-- **C — Prediabetes without type 2 diabetes**
-- Inclusion SNOMED `714628002`
-- Exclusion SNOMED `44054006`
-
-Each case has:
-
-- `fixtures/<case>/phenotype.md` — the human + AI Case template
-- `cql/<case>/Case.cql` — the Case library that definition uses
-- `fixtures/<case>/expected.md` and `fixtures/<case>/expectedPatientIds.json` — lab gold files kept on disk; the frontend does not load or show them
-
-Shared helper libraries live in `cql/_shared/`. Case G also uses `cql/G_vsac_asthma_age40/AgeHelpers.cql`. ValueSet snapshots used by E–H stay in `terminology/vsac/` so the relative links in those markdown files still resolve.
-
-`catalog.json` is the list the frontend can load. GitHub Pages loads example C from that catalog.
+| File | Use |
+| --- | --- |
+| `catalog.json` | The list the app loads |
+| `fixtures/C_broad_prediabetes/phenotype.md` | The definition shown in Authoring |
+| `cql/C_broad_prediabetes/Case.py` | The decision, shown as Python. The app applies the same rule in `js/app.js`. |

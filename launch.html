@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>fenotyper</title>
   <link rel="icon" href="./img/logo.webp?v=2" type="image/webp">
-  <link rel="stylesheet" href="./css/app.css?v=93">
+  <link rel="stylesheet" href="./css/app.css?v=95">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body class="login-page">
@@ -33,8 +33,7 @@
 
   <script>
     // Provider standalone. Default iss is the SMART Health IT R4 sandbox so
-    // GitHub Pages can complete authorization. launch.html?fhir=local uses
-    // the local SMART launcher in front of HAPI.
+    // GitHub Pages can complete authorization.
     // Launch type 2 is provider-standalone. Encounter NONE skips the
     // patient/encounter picker; this app is not launched from a chart.
     // skip_login 0 shows the launcher login, matching the starter SMART flow.
@@ -49,26 +48,11 @@
       return btoa(JSON.stringify(options)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
     }
 
-    var params = new URLSearchParams(location.search);
-    var pagesHost = /(^|\.)github\.io$/i.test(location.hostname);
-    if (!pagesHost && location.hostname === "localhost" && params.get("fhir") === "local") {
-      location.replace("http://127.0.0.1:" + (location.port || "8765") + "/launch.html?fhir=local");
-    }
-    var useLocalHapi = !pagesHost && (location.hostname === "127.0.0.1" || params.get("fhir") === "local");
-    var launchIss = (useLocalHapi
-      ? "http://localhost:8090/v/r4/sim/"
-      : "https://launch.smarthealthit.org/v/r4/sim/")
-      + encodeLaunch(launchOptions)
-      + "/fhir";
+    var launchIss = "https://launch.smarthealthit.org/v/r4/sim/" + encodeLaunch(launchOptions) + "/fhir";
 
     var loginMode = document.getElementById("login-mode");
-    if (useLocalHapi) {
-      loginMode.hidden = false;
-      loginMode.textContent = "Local HAPI demo through the SMART launcher on localhost:8090.";
-    } else {
-      loginMode.hidden = false;
-      loginMode.textContent = "SMART Health IT R4 sandbox. This launch reads FHIR from the signed-in sandbox.";
-    }
+    loginMode.hidden = false;
+    loginMode.textContent = "SMART Health IT R4 sandbox. This launch reads FHIR from the signed-in sandbox.";
 
     document.getElementById("sign-in").addEventListener("click", startSmartLogin);
 

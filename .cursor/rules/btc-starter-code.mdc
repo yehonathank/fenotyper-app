@@ -9,12 +9,13 @@ This project is a Break the Code class submission. The starter is [breakthecode_
 
 ## When this applies
 
-- Working on the **submission app** (new repo seeded from the starter)
+- Working on the **submission app**, which is the `main` branch of `fenotyper-app`. GitHub Pages publishes `main`, so a push publishes.
 - Planning or porting Fenotyper onto that app
 - Editing starter entry files: `launch.html`, `launch/launch.html`, `index.html`, `health.html`
 
 ## When this does not apply
 
+- The `hapi-main` branch, which is the product version and has its own rule. Do not merge the two branches.
 - Lab, trial, and plan work that stays in `fenotyper-backend`
 - Class exercises that stay on `breakthecode_p1` branch `Yona`
 

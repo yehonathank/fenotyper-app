@@ -1,5 +1,5 @@
 /* Blank FenotyperQuery markdown for a definition the human writes by hand.
-   Existing A–H examples load from examples/ as committed files. */
+   Example C loads from examples/ as a committed file. */
 (function () {
   function queryMarkdown(fields) {
     var exclusions = fields.exclusion && fields.exclusion.length

@@ -36,6 +36,8 @@ These scopes replace the starter patient-launch scopes (`launch/patient` and `pa
 
 Intended user: a clinician or researcher who needs to write a phenotype definition and inspect the FHIR records that definition would use.
 
+This `main` branch is the class submission and works only with the public sandbox. A separate `hapi-main` branch holds later work on a local FHIR server.
+
 The starter showed one patient's observations after a patient launch. Fenotyper keeps the starter SMART files and `fhirclient`, and adds provider launch, phenotype authoring, live multi-resource charts, Match / Non-match after Apply, a FHIR connection check, and session logs. On GitHub Pages the demo reads the signed-in sandbox and checks example C with FHIR Condition searches.
 
 ## Requirement 2: FHIR data retrieval and use

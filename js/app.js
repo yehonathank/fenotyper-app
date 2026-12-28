@@ -1,11 +1,13 @@
 /* Fenotyper frontend. After SMART sign-in the app reads FHIR R4 from the
-   authorized server. Sandbox / Pages loads example C. Local HAPI loads A–H.
-   Humans can also write markdown and CQL by hand. */
+   authorized server, loads example C, and checks it with Condition searches. */
 (function () {
-  var STORAGE_PREFIX = "fenotyper.workspace.v12.";
+  var STORAGE_PREFIX = "fenotyper.workspace.v13.";
   var EXAMPLES_ROOT = "./examples/";
-  var LOG_PREFIX = "fenotyper.logs.v2.";
+  var LOG_PREFIX = "fenotyper.logs.v3.";
   var PAGES_EXAMPLE_KEY = "C_broad_prediabetes";
+  var LAUNCH_PAGE = "./launch.html";
+  var PREDIABETES = "714628002";
+  var TYPE_2_DIABETES = "44054006";
 
   var state = {
     page: "about",
@@ -42,21 +44,7 @@
   var patientsError = "";
   var patientsEvaluating = false;
   var chartCache = {};
-  var vsacProxyUrl = "http://127.0.0.1:8091";
-  var phenotypeProxyUrl = "http://127.0.0.1:8092";
-  var exampleCatalog = null;
-  var helperCache = {};
-  var valueSetCache = {};
-  var VALUESET_PATHS = {
-    "http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1200.49": "terminology/vsac/ValueSet-asthma.json",
-    "http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1221.113": "terminology/vsac/ValueSet-prediabetes.json",
-    "http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.103.12.1021": "terminology/vsac/ValueSet-t2dm.json"
-  };
   var examplesError = "";
-  var vsacCallerKey = "";
-  var vsacProof = null;
-  var vsacProofError = "";
-  var vsacProofLoading = false;
   var sessionLogs = [];
 
   document.addEventListener("DOMContentLoaded", start);
@@ -71,21 +59,14 @@
       restoreLogs();
       bindWorkspace();
       bindForm();
-      applyModeCopy();
       loadExistingExamples().then(function () {
-        return loadModeCodeSystems();
-      }).then(function () {
         renderWorkspace();
         showSignedInApp(client);
-        prefetchAppliedValueSets();
         loadPatients();
       }).catch(function (error) {
-        examplesError = (error && error.message) || (isLocalHapiSession()
-          ? "Could not load the existing A–H examples."
-          : "Could not load the example C definition.");
+        examplesError = (error && error.message) || "Could not load the example C definition.";
         renderWorkspace();
         showSignedInApp(client);
-        prefetchAppliedValueSets();
         loadPatients();
       });
     });
@@ -99,8 +80,6 @@
     els.markdownView = document.getElementById("query-markdown-view");
     els.mdModeReadable = document.getElementById("md-mode-readable");
     els.mdModeSource = document.getElementById("md-mode-source");
-    els.cqlPanel = document.getElementById("cql-panel");
-    els.cql = document.getElementById("query-cql");
     els.fhirQueryPanel = document.getElementById("fhir-query-panel");
     els.fhirQuery = document.getElementById("query-fhir");
     els.pythonPath = document.getElementById("python-path");
@@ -137,57 +116,16 @@
     state.patients = [];
     state.selected.patients = "";
 
-    state.codesystems = clone(modeCodeSystems());
+    state.codesystems = clone((window.FENOTYPER_EXAMPLES || {}).codesystems || []);
     if (state.codesystems[0]) state.selected.codesystems = state.codesystems[0].key;
   }
 
-  function modeCodeSystems() {
-    var examples = window.FENOTYPER_EXAMPLES || {};
-    return isLocalHapiSession()
-      ? (examples.localCodesystems || [])
-      : (examples.sandboxCodesystems || []);
-  }
-
   function storageKey() {
-    return STORAGE_PREFIX + runtimeMode() + "." + fhirServerUrl();
+    return STORAGE_PREFIX + fhirServerUrl();
   }
 
   function logKey() {
-    return LOG_PREFIX + runtimeMode() + "." + fhirServerUrl();
-  }
-
-  function runtimeMode() {
-    return isLocalHapiSession() ? "local-hapi" : "sandbox";
-  }
-
-  function launchPageUrl() {
-    return launchUrlForOrigin();
-  }
-
-  function applyModeCopy() {
-    var aboutFenotyper = document.getElementById("about-fenotyper-copy");
-    var aboutEvalTitle = document.getElementById("about-eval-title");
-    var aboutEvalCopy = document.getElementById("about-eval-copy");
-    var cqlNote = document.getElementById("cql-note");
-    if (isLocalHapiSession()) {
-      if (aboutFenotyper) {
-        aboutFenotyper.textContent = "Fenotyper is a workspace for writing a computable phenotype definition, then checking that definition against FHIR patient records. The local project evaluates Case CQL on HAPI.";
-      }
-      if (aboutEvalTitle) aboutEvalTitle.textContent = "Evaluate Case CQL against FHIR patient records";
-      if (aboutEvalCopy) {
-        aboutEvalCopy.textContent = "When the definition is ready to run, Fenotyper evaluates Case CQL against the signed-in HAPI FHIR records.";
-      }
-      if (cqlNote) cqlNote.textContent = "Existing examples load their Case library from the app files. You can edit this CQL by hand.";
-    } else {
-      if (aboutFenotyper) {
-        aboutFenotyper.textContent = "Fenotyper is a workspace for writing a computable phenotype definition, then checking that definition against FHIR patient records. This Pages demo reads the signed-in sandbox and checks example C with FHIR Condition searches.";
-      }
-      if (aboutEvalTitle) aboutEvalTitle.textContent = "Check Case against FHIR patient records";
-      if (aboutEvalCopy) {
-        aboutEvalCopy.textContent = "When the definition is ready to run, Fenotyper searches the signed-in FHIR server for the Condition codes in example C and splits Match and Non-match.";
-      }
-      if (cqlNote) cqlNote.textContent = "";
-    }
+    return LOG_PREFIX + fhirServerUrl();
   }
 
   function bindWorkspace() {
@@ -240,7 +178,7 @@
       persistWorkspace();
       refreshAuthoringLabel();
       renderMarkdownView();
-      renderCqlPanel();
+      renderQueryPanel();
     });
     els.mdModeReadable.addEventListener("click", function () {
       setMarkdownMode("readable");
@@ -248,12 +186,6 @@
     els.mdModeSource.addEventListener("click", function () {
       setMarkdownMode("source");
     });
-    els.cql.addEventListener("input", function () {
-      if (!isLocalHapiSession()) return;
-      if (!readFormIntoState()) return;
-      persistWorkspace();
-    });
-
     document.getElementById("apply-definition").addEventListener("click", applyReadyDefinition);
 
     els.form.addEventListener("submit", function (event) {
@@ -271,14 +203,11 @@
       if (!item) return;
       if (item.example) {
         item.markdown = item.originalMarkdown || item.markdown;
-        item.caseCql = item.originalCql || item.caseCql;
       } else {
         var blank = findTemplate("blank");
         item.markdown = blank.markdown;
-        item.caseCql = "";
         item.label = "Blank Case";
       }
-      item.libraries = null;
       persistWorkspace();
       renderAuthoring();
       renderAuthoringList();
@@ -293,7 +222,7 @@
     els.signOut.addEventListener("click", function (event) {
       event.preventDefault();
       sessionStorage.clear();
-      location.href = launchPageUrl();
+      location.href = LAUNCH_PAGE;
     });
 
     els.userMenuBtn.addEventListener("click", function (event) {
@@ -410,35 +339,6 @@
     if (body) body.hidden = !open;
   }
 
-  function openPanelList(panelId) {
-    var panel = document.getElementById(panelId);
-    var toggle = panel.querySelector(".work-title .list-toggle");
-    if (!toggle || toggle.hidden) return;
-    var body = document.getElementById(toggle.getAttribute("aria-controls"));
-    toggle.setAttribute("aria-expanded", "true");
-    panel.classList.add("is-list-open");
-    if (body) body.hidden = false;
-  }
-
-  function addAuthoring() {
-    saveCurrentAuthoring();
-    var n = state.authoring.length + 1;
-    var item = {
-      key: "authoring-" + Date.now(),
-      label: "New Case " + n,
-      markdown: findTemplate("blank").markdown,
-      caseCql: "",
-      libraries: null,
-      example: false
-    };
-    state.authoring.push(item);
-    state.selected.authoring = item.key;
-    renderWorkspace();
-    persistWorkspace();
-    openPanelList("panel-authoring");
-    setStatus("Created a new authoring.", "ok");
-  }
-
   function showPage(page) {
     if (!isWorkspacePage(page)) return;
     if (state.page === "authoring") saveCurrentAuthoring();
@@ -507,12 +407,6 @@
     })[0] || null;
   }
 
-  function currentCodeSystem() {
-    return state.codesystems.filter(function (item) {
-      return item.key === state.selected.codesystems;
-    })[0] || null;
-  }
-
   function saveCurrentAuthoring() {
     if (!state.authoring.length) return;
     readFormIntoState();
@@ -532,16 +426,14 @@
     if (!item) {
       var emptyText = els.authoringEmpty.querySelector("p");
       if (emptyText) {
-        emptyText.textContent = examplesError || (isLocalHapiSession()
-          ? "Open an A–H example, or use + new to write a definition by hand."
-          : "Open C — Prediabetes without type 2 diabetes.");
+        emptyText.textContent = examplesError || "Open C — Prediabetes without type 2 diabetes.";
         emptyText.className = examplesError ? "error-text" : "";
       }
       return;
     }
     els.markdown.value = item.markdown || "";
     renderMarkdownView();
-    renderCqlPanel();
+    renderQueryPanel();
   }
 
   function renderMarkdownView() {
@@ -570,38 +462,25 @@
     else renderMarkdownView();
   }
 
-  function renderCqlPanel() {
+  function renderQueryPanel() {
     var item = currentAuthoring();
-    var sandbox = !isLocalHapiSession();
-    els.cqlPanel.hidden = !item || sandbox;
-    if (els.fhirQueryPanel) els.fhirQueryPanel.hidden = !item || !sandbox;
-    if (sandbox) {
-      if (els.fhirQuery) els.fhirQuery.textContent = item ? sandboxFhirQueryText() : "";
-      if (els.pythonPath) els.pythonPath.textContent = item && item.pythonPath ? item.pythonPath : "";
-      if (els.pythonQuery) els.pythonQuery.textContent = item ? (item.casePython || "") : "";
-      return;
-    }
-    els.cql.value = item ? (item.caseCql || "") : "";
+    els.fhirQueryPanel.hidden = !item;
+    els.fhirQuery.textContent = item ? sandboxFhirQueryText() : "";
+    els.pythonPath.textContent = item && item.pythonPath ? item.pythonPath : "";
+    els.pythonQuery.textContent = item ? (item.casePython || "") : "";
   }
 
   function sandboxFhirQueryText() {
     return [
-      "GET Condition?code=714628002",
-      "GET Condition?code=44054006"
+      "GET Condition?code=" + PREDIABETES,
+      "GET Condition?code=" + TYPE_2_DIABETES
     ].join("\n");
-  }
-
-  function formatLibraries(libraries) {
-    return (libraries || []).map(function (library) {
-      return "/* " + (library.role || "Library") + ": " + (library.name || "") + " */\n" + (library.cql || "");
-    }).join("\n\n");
   }
 
   function readFormIntoState() {
     var item = currentAuthoring();
     if (!item) return false;
     item.markdown = els.markdown.value;
-    if (isLocalHapiSession()) item.caseCql = els.cql.value;
     if (!item.example && markdownLabel(item.markdown)) item.label = markdownLabel(item.markdown);
     return true;
   }
@@ -617,19 +496,10 @@
 
   function validateDefinition(item) {
     var markdown = String((item && item.markdown) || "").trim();
-    var cql = String((item && item.caseCql) || "").trim();
     if (!markdown) return "Write the definition markdown.";
-    if (!isLocalHapiSession()) {
-      if (!isPagesPrediabetesDemo(item)) {
-        return "Apply on this sandbox demo works for C — Prediabetes without type 2 diabetes.";
-      }
-      return "";
+    if (!isPagesPrediabetesDemo(item)) {
+      return "Apply on this sandbox demo works for C — Prediabetes without type 2 diabetes.";
     }
-    if (!cql) return "Write or load the CQL Case library for this definition.";
-    if (!/library\s+\S+\s+version\s+'[^']+'/.test(cql)) {
-      return "CQL needs a library header, such as library CaseName version '0.1.0'.";
-    }
-    if (!/define\s+"Case"\s*:/.test(cql)) return "CQL needs a define \"Case\": expression.";
     return "";
   }
 
@@ -658,9 +528,7 @@
     if (state.appliedDefinition && patientsEvaluating) {
       els.patientsBody.appendChild(placeholderBlock(
         "",
-        isLocalHapiSession()
-          ? "Evaluating the CQL Case on HAPI…"
-          : "Evaluating Prediabetes without type 2 diabetes from FHIR Condition reads…"
+        "Evaluating Prediabetes without type 2 diabetes from FHIR Condition reads…"
       ));
       return;
     }
@@ -835,7 +703,6 @@
     }
     persistWorkspace();
     renderWorkspace();
-    openPanelList("panel-authoring");
     setStatus("Definition deleted.", "ok");
   }
 
@@ -864,152 +731,6 @@
     });
   }
 
-  function vsacProofPanel() {
-    var panel = document.createElement("section");
-    panel.className = "vsac-proof";
-
-    var note = document.createElement("p");
-    note.className = "lede";
-    note.textContent = "Live VSAC calls go through the local backend proxy. The lab UMLS key stays on that server. You can enter your own key for this check.";
-    panel.appendChild(note);
-
-    var keyField = document.createElement("label");
-    keyField.className = "field";
-    var keyLabel = document.createElement("span");
-    keyLabel.textContent = "Your UMLS API key (optional)";
-    var keyInput = document.createElement("input");
-    keyInput.type = "password";
-    keyInput.id = "vsac-caller-key";
-    keyInput.autocomplete = "off";
-    keyInput.spellcheck = false;
-    keyInput.value = vsacCallerKey;
-    keyInput.placeholder = "Leave blank to use the local backend key";
-    keyInput.addEventListener("input", function () {
-      vsacCallerKey = keyInput.value;
-    });
-    keyField.appendChild(keyLabel);
-    keyField.appendChild(keyInput);
-    panel.appendChild(keyField);
-
-    var actions = document.createElement("p");
-    actions.className = "form-actions";
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "primary";
-    button.id = "vsac-prove";
-    button.textContent = vsacProofLoading ? "Checking VSAC Connection…" : "Check VSAC Connection";
-    button.disabled = vsacProofLoading;
-    button.addEventListener("click", proveVsacConnection);
-    actions.appendChild(button);
-    panel.appendChild(actions);
-
-    var status = document.createElement("div");
-    status.id = "vsac-status";
-    status.className = "vsac-status";
-    if (vsacProofError) {
-      status.appendChild(placeholderBlock("", vsacProofError, "error"));
-    } else if (vsacProof) {
-      status.appendChild(vsacProofSuccess(vsacProof));
-      status.appendChild(vsacProofResult(vsacProof));
-    }
-    panel.appendChild(status);
-    return panel;
-  }
-
-  function vsacProofSuccess(proof) {
-    var banner = document.createElement("p");
-    banner.className = "vsac-success";
-    banner.setAttribute("role", "status");
-
-    var mark = document.createElement("span");
-    mark.className = "vsac-check";
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = "✓";
-    banner.appendChild(mark);
-
-    var text = document.createElement("span");
-    var total = proof.expansion && proof.expansion.total;
-    text.textContent = "Success. This check asked the local backend to read the public VSAC CapabilityStatement and to expand the Asthma ValueSet with a UMLS API key. If it worked, you should see Connection Live, those two requests, "
-      + (total ? total + " expanded asthma codes" : "the expanded asthma codes")
-      + ", and the CapabilityStatement JSON below.";
-    banner.appendChild(text);
-    return banner;
-  }
-
-  function vsacProofResult(proof) {
-    var wrap = document.createElement("div");
-    wrap.appendChild(recordFacts([
-      ["Connection", proof.ok ? "Live" : "Not proved"],
-      ["Key source", proof.keySource === "request" ? "Your UMLS API key" : "Local backend key"],
-      ["VSAC base URL", proof.baseUrl],
-      ["Metadata request", proof.metadataRequest],
-      ["Expand request", proof.expandRequest],
-      ["Expanded ValueSet", (proof.expansion && proof.expansion.title) || "Not recorded"],
-      ["Expansion size", proof.expansion ? String(proof.expansion.total) + " codes" : "Not recorded"]
-    ]));
-
-    var contains = (proof.expansion && proof.expansion.contains) || [];
-    if (contains.length) {
-      wrap.appendChild(recordTable(
-        ["System", "Code", "Display"],
-        contains.map(function (row) {
-          return [row.system, row.code, row.display || "Not recorded"];
-        })
-      ));
-    }
-
-    if (proof.capabilityStatement) {
-      var label = document.createElement("p");
-      label.className = "lede";
-      label.textContent = "VSAC CapabilityStatement from " + proof.metadataRequest;
-      wrap.appendChild(label);
-      var pre = document.createElement("pre");
-      pre.className = "fhir-json capability-json";
-      pre.textContent = JSON.stringify(proof.capabilityStatement, null, 2);
-      wrap.appendChild(pre);
-    }
-    return wrap;
-  }
-
-  function proveVsacConnection() {
-    if (!isLocalHapiSession()) {
-      vsacProofLoading = false;
-      vsacProof = null;
-      vsacProofError = "";
-      renderCodeSystems();
-      return;
-    }
-    vsacProofLoading = true;
-    vsacProofError = "";
-    vsacProof = null;
-    renderCodeSystems();
-    var payload = {};
-    if (vsacCallerKey.trim()) payload.apiKey = vsacCallerKey.trim();
-    loggedFetch("VSAC", vsacProxyUrl + "/prove", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    }).then(function (response) {
-      return response.json().then(function (body) {
-        return { ok: response.ok, body: body };
-      });
-    }).then(function (result) {
-      vsacProofLoading = false;
-      if (!result.ok || !result.body || !result.body.ok) {
-        vsacProof = null;
-        vsacProofError = (result.body && result.body.error) || "The VSAC proof request failed.";
-      } else {
-        vsacProof = result.body;
-      }
-      renderCodeSystems();
-    }).catch(function () {
-      vsacProofLoading = false;
-      vsacProof = null;
-      vsacProofError = "The local VSAC proxy is not reachable. Start it with python3 scripts/vsac_proxy.py in fenotyper-backend/lab.";
-      renderCodeSystems();
-    });
-  }
-
   function patientChartView(item) {
     var wrap = document.createElement("div");
     var chart = chartCache[item.key];
@@ -1027,10 +748,8 @@
       ["Patient id", item.key],
       ["Name", item.name || "Name not recorded"],
       ["Gender", (chart.patient && chart.patient.gender) || "Not recorded"],
-      { label: "Birth date", value: (chart.patient && chart.patient.birthDate) || "Not recorded", tone: highlights.birthDate },
-      ["Case match", state.appliedDefinition ? (item.matchDetail || (isLocalHapiSession()
-        ? "Checking this chart against the applied CQL Case."
-        : "Checking this chart against example C.")) : "No definition applied"]
+      ["Birth date", (chart.patient && chart.patient.birthDate) || "Not recorded"],
+      ["Case match", state.appliedDefinition ? (item.matchDetail || "Checking this chart against example C.") : "No definition applied"]
     ]));
     if (state.appliedDefinition && item.caseMatch != null && chartHasHighlights(highlights)) {
       var note = document.createElement("p");
@@ -1162,72 +881,17 @@
       ["Canonical URL", item.canonical]
     ]));
 
-    var inlineCodes = item.codes || [];
-    if (inlineCodes.length) {
-      var codesNote = document.createElement("p");
-      codesNote.className = "lede";
-      codesNote.textContent = "Example C uses these SNOMED CT Condition codes on the signed-in FHIR server.";
-      card.appendChild(codesNote);
-      card.appendChild(recordTable(
-        ["System", "Code", "Display"],
-        inlineCodes.map(function (row) {
-          return [row.system, row.code, row.display];
-        })
-      ));
-      return card;
-    }
-
-    var valuesets = item.valuesets || [];
-    if (!valuesets.length) {
-      var apiNote = document.createElement("p");
-      apiNote.className = "lede";
-      apiNote.textContent = "This library is available through the FHIR API.";
-      card.appendChild(apiNote);
-      if (isLocalHapiSession()) card.appendChild(vsacProofPanel());
-      return card;
-    }
-
-    var setsTitle = document.createElement("h3");
-    setsTitle.textContent = "ValueSets";
-    card.appendChild(setsTitle);
-
-    valuesets.forEach(function (valueset) {
-      card.appendChild(valueSetBlock(valueset));
-    });
-    if (isLocalHapiSession()) card.appendChild(vsacProofPanel());
-    return card;
-  }
-
-  function valueSetBlock(valueset) {
-    var block = document.createElement("section");
-    block.className = "valueset-block";
-
-    var heading = document.createElement("h3");
-    heading.textContent = valueset.name;
-    block.appendChild(heading);
-
-    var codes = valueset.codes || [];
-    block.appendChild(recordFacts([
-      ["OID", valueset.oid],
-      ["Canonical URL", valueset.url],
-      ["Expansion size", String(valueset.expansionSize || codes.length) + " codes"]
-    ]));
-
-    if (!codes.length) {
-      var empty = document.createElement("p");
-      empty.className = "lede";
-      empty.textContent = "No member codes recorded.";
-      block.appendChild(empty);
-      return block;
-    }
-
-    block.appendChild(recordTable(
+    var codesNote = document.createElement("p");
+    codesNote.className = "lede";
+    codesNote.textContent = "Example C uses these SNOMED CT Condition codes on the signed-in FHIR server.";
+    card.appendChild(codesNote);
+    card.appendChild(recordTable(
       ["System", "Code", "Display"],
-      codes.map(function (row) {
+      (item.codes || []).map(function (row) {
         return [row.system, row.code, row.display];
       })
     ));
-    return block;
+    return card;
   }
 
   function recordFacts(rows) {
@@ -1299,7 +963,6 @@
 
   function persistWorkspace() {
     sessionStorage.setItem(storageKey(), JSON.stringify({
-      mode: runtimeMode(),
       serverUrl: fhirServerUrl(),
       page: state.page,
       selected: state.selected,
@@ -1313,7 +976,6 @@
 
   function persistLogs() {
     sessionStorage.setItem(logKey(), JSON.stringify({
-      mode: runtimeMode(),
       serverUrl: fhirServerUrl(),
       entries: sessionLogs
     }));
@@ -1328,7 +990,7 @@
     try {
       var saved = JSON.parse(raw);
       var entries = Array.isArray(saved) ? saved : (saved && saved.entries);
-      if (!saved || (saved.serverUrl && saved.serverUrl !== fhirServerUrl()) || (saved.mode && saved.mode !== runtimeMode())) {
+      if (!saved || (saved.serverUrl && saved.serverUrl !== fhirServerUrl())) {
         sessionLogs = [];
         sessionStorage.removeItem(logKey());
         return;
@@ -1336,7 +998,6 @@
       sessionLogs = Array.isArray(entries) ? entries.filter(function (entry) {
         if (!entry) return false;
         if (entry.serverUrl && entry.serverUrl !== fhirServerUrl()) return false;
-        if (!isLocalHapiSession() && (entry.server === "VSAC" || entry.server === "Phenotype")) return false;
         return true;
       }) : [];
     } catch (error) {
@@ -1379,28 +1040,12 @@
     return text === base || text.indexOf(base + "/") === 0 || text.indexOf(base + "?") === 0;
   }
 
-  function loggedFetch(server, url, options) {
-    if (!isLocalHapiSession()) {
-      return Promise.reject(new Error("Local helper services run only on the local HAPI session."));
-    }
-    var method = (options && options.method) || "GET";
-    var entry = beginLog(server, method, displayRequestPath(url));
-    return fetch(url, options).then(function (response) {
-      endLog(entry, String(response.status), response.ok ? "ok" : "error");
-      return response;
-    }).catch(function (error) {
-      endLog(entry, "error", "unreachable");
-      throw error;
-    });
-  }
-
   function beginLog(server, method, path) {
     var entry = {
       time: new Date().toISOString(),
       started: Date.now(),
       server: server,
       serverUrl: fhirServerUrl(),
-      mode: runtimeMode(),
       method: method,
       path: path,
       status: "pending",
@@ -1500,7 +1145,6 @@
 
   function logServerLabel(entry) {
     if (!entry) return "";
-    if (entry.server === "VSAC" || entry.server === "Phenotype") return entry.server;
     return entry.serverUrl || entry.server || fhirServerUrl() || "";
   }
 
@@ -1510,7 +1154,6 @@
     try {
       var saved = JSON.parse(raw);
       if (saved.serverUrl && saved.serverUrl !== fhirServerUrl()) return;
-      if (saved.mode && saved.mode !== runtimeMode()) return;
       if (Array.isArray(saved.authoring)) state.authoring = saved.authoring;
       if (saved.selected) state.selected = saved.selected;
       if (saved.openPatients) state.openPatients = saved.openPatients;
@@ -1530,9 +1173,6 @@
     } catch (error) {
       sessionStorage.removeItem(storageKey());
     }
-    if (state.appliedDefinition && (!state.appliedDefinition.libraries || !state.appliedDefinition.libraries.length) && isLocalHapiSession()) {
-      state.appliedDefinition = null;
-    }
   }
 
   function requireSmartSession() {
@@ -1541,16 +1181,16 @@
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
 
     if (!window.FHIR || !FHIR.oauth2) {
-      location.replace(launchUrlForOrigin());
+      location.replace(LAUNCH_PAGE);
       return Promise.resolve(null);
     }
 
     return FHIR.oauth2.ready()
       .then(function (client) {
         var serverUrl = (client.state && client.state.serverUrl) || "";
-        if (!isAllowedSmartServer(serverUrl) || !sessionFitsThisOrigin(serverUrl)) {
+        if (!isAllowedSmartServer(serverUrl)) {
           sessionStorage.clear();
-          location.replace(launchUrlForOrigin());
+          location.replace(LAUNCH_PAGE);
           return null;
         }
         return client;
@@ -1562,27 +1202,9 @@
           boot.textContent = (error && error.message) || "SMART sign-in did not finish.";
           return null;
         }
-        location.replace(launchUrlForOrigin());
+        location.replace(LAUNCH_PAGE);
         return null;
       });
-  }
-
-  function pagesHost() {
-    return /(^|\.)github\.io$/i.test(location.hostname);
-  }
-
-  function launchUrlForOrigin() {
-    if (!pagesHost() && location.hostname === "127.0.0.1") return "./launch.html?fhir=local";
-    return "./launch.html";
-  }
-
-  function sessionFitsThisOrigin(serverUrl) {
-    var url = String(serverUrl || "");
-    var localHapi = url.indexOf("localhost:8090") !== -1 || url.indexOf("127.0.0.1:8090") !== -1;
-    var sandbox = url.indexOf("smarthealthit.org") !== -1;
-    if (pagesHost() || location.hostname === "localhost") return sandbox;
-    if (location.hostname === "127.0.0.1") return localHapi;
-    return sandbox || localHapi;
   }
 
   function isWorkspacePage(page) {
@@ -1663,11 +1285,11 @@
 
   function fhirProofSuccess(proof) {
     var banner = document.createElement("p");
-    banner.className = "vsac-success";
+    banner.className = "proof-success";
     banner.setAttribute("role", "status");
 
     var mark = document.createElement("span");
-    mark.className = "vsac-check";
+    mark.className = "proof-check";
     mark.setAttribute("aria-hidden", "true");
     mark.textContent = "✓";
     banner.appendChild(mark);
@@ -1768,20 +1390,12 @@
     return (fhirClient && fhirClient.state && fhirClient.state.serverUrl) || "";
   }
 
-  function isLocalHapiSession() {
-    var serverUrl = fhirServerUrl();
-    return serverUrl.indexOf("localhost:8090") !== -1 || serverUrl.indexOf("127.0.0.1:8090") !== -1;
-  }
-
-  function isSandboxSession() {
-    return fhirServerUrl().indexOf("smarthealthit.org") !== -1;
-  }
-
   function isAllowedSmartServer(serverUrl) {
-    var url = String(serverUrl || "");
-    return url.indexOf("localhost:8090") !== -1
-      || url.indexOf("127.0.0.1:8090") !== -1
-      || url.indexOf("smarthealthit.org") !== -1;
+    try {
+      return /(^|\.)smarthealthit\.org$/i.test(new URL(serverUrl).hostname);
+    } catch (error) {
+      return false;
+    }
   }
 
   function isPagesPrediabetesDemo(definition) {
@@ -1816,7 +1430,7 @@
       if (!currentPatient() && state.patients[0]) state.selected.patients = state.patients[0].key;
       patientsLoading = false;
       renderPatients();
-      if (state.appliedDefinition) evaluateAppliedDefinition();
+      if (state.appliedDefinition) evaluatePrediabetesOnSandbox();
     }).catch(function (error) {
       patientsLoading = false;
       patientsError = (error && error.message) || "Could not read Patient resources from the FHIR server.";
@@ -1893,109 +1507,24 @@
       setStatus(problem, "err");
       return;
     }
-    if (!isLocalHapiSession() && !isPagesPrediabetesDemo(item)) {
-      setStatus("Apply on this sandbox demo works for C — Prediabetes without type 2 diabetes.", "err");
-      return;
-    }
-    if (!isLocalHapiSession()) {
-      state.appliedDefinition = {
-        key: item.key,
-        label: markdownLabel(item.markdown) || item.label,
-        markdown: item.markdown,
-        caseCql: "",
-        fhirQuery: sandboxFhirQueryText(),
-        libraries: []
-      };
-      persistWorkspace();
-      renderAuthoringList();
-      setStatus("Definition applied. Open Patients to see Match and Non-match.", "ok");
-      markPageUnseen("patients");
-      evaluateAppliedDefinition();
-      return;
-    }
-    setStatus("Preparing the CQL libraries for this definition…", "");
-    buildLibraries(item.caseCql).then(function (libraries) {
-      item.libraries = libraries;
-      state.appliedDefinition = {
-        key: item.key,
-        label: markdownLabel(item.markdown) || item.label,
-        markdown: item.markdown,
-        caseCql: item.caseCql,
-        libraries: clone(libraries)
-      };
-      persistWorkspace();
-      renderAuthoringList();
-      setStatus("Definition applied. Open Patients to see Match and Non-match.", "ok");
-      markPageUnseen("patients");
-      prefetchAppliedValueSets();
-      evaluateAppliedDefinition();
-    }).catch(function (error) {
-      setStatus((error && error.message) || "Could not load the CQL libraries for this definition.", "err");
-    });
-  }
-
-  function evaluateAppliedDefinition() {
-    if (!state.appliedDefinition || !state.patients.length) {
-      renderPatients();
-      return;
-    }
-    if (!isLocalHapiSession()) {
-      evaluatePrediabetesOnSandbox();
-      return;
-    }
-    if (!state.appliedDefinition.libraries || !state.appliedDefinition.libraries.length) {
-      renderPatients();
-      return;
-    }
-    patientsEvaluating = true;
-    patientsError = "";
-    renderPatients();
+    state.appliedDefinition = {
+      key: item.key,
+      label: markdownLabel(item.markdown) || item.label,
+      markdown: item.markdown,
+      fhirQuery: sandboxFhirQueryText()
+    };
+    persistWorkspace();
+    renderAuthoringList();
+    setStatus("Definition applied. Open Patients to see Match and Non-match.", "ok");
     markPageUnseen("patients");
-    markPageUnseen("logs");
-    loggedFetch("Phenotype", phenotypeProxyUrl + "/evaluate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        libraries: state.appliedDefinition.libraries,
-        patientIds: state.patients.map(function (item) { return item.key; })
-      })
-    }).then(function (response) {
-      return response.json().then(function (payload) {
-        return { ok: response.ok, payload: payload };
-      });
-    }).then(function (result) {
-      patientsEvaluating = false;
-      if (!result.ok || !result.payload || !result.payload.ok) {
-        patientsError = (result.payload && result.payload.error) || "Could not evaluate the CQL Case on HAPI.";
-        renderPatients();
-        markPageUnseen("patients");
-        markPageUnseen("logs");
-        return;
-      }
-      var byId = {};
-      (result.payload.results || []).forEach(function (row) {
-        byId[row.patientId] = row;
-      });
-      state.patients.forEach(function (item) {
-        var row = byId[item.key] || {};
-        item.caseMatch = row.case === true;
-        item.matchDetail = row.detail || "Case result was not returned.";
-        item.matchLabel = item.caseMatch ? "Matches Case" : "Does not match";
-      });
-      persistWorkspace();
-      renderPatients();
-      markPageUnseen("patients");
-      markPageUnseen("logs");
-    }).catch(function () {
-      patientsEvaluating = false;
-      patientsError = "The local phenotype proxy is not reachable. Start it with python3 scripts/phenotype_proxy.py in fenotyper-backend/lab.";
-      renderPatients();
-      markPageUnseen("patients");
-      markPageUnseen("logs");
-    });
+    evaluatePrediabetesOnSandbox();
   }
 
   function evaluatePrediabetesOnSandbox() {
+    if (!state.patients.length) {
+      renderPatients();
+      return;
+    }
     if (!isPagesPrediabetesDemo(state.appliedDefinition)) {
       patientsEvaluating = false;
       patientsError = "Apply on this sandbox demo works for C — Prediabetes without type 2 diabetes.";
@@ -2008,11 +1537,11 @@
     markPageUnseen("patients");
     markPageUnseen("logs");
     Promise.all([
-      loadConditionPages("Condition?code=714628002&_count=150"),
-      loadConditionPages("Condition?code=44054006&_count=150")
+      loadConditionPages("Condition?code=" + PREDIABETES + "&_count=150"),
+      loadConditionPages("Condition?code=" + TYPE_2_DIABETES + "&_count=150")
     ]).then(function (parts) {
-      var prediabetesIds = patientIdsFromConditions(parts[0], "714628002");
-      var diabetesIds = patientIdsFromConditions(parts[1], "44054006");
+      var prediabetesIds = patientIdsFromConditions(parts[0], PREDIABETES);
+      var diabetesIds = patientIdsFromConditions(parts[1], TYPE_2_DIABETES);
       patientsEvaluating = false;
       state.patients.forEach(function (item) {
         var hasPrediabetes = Boolean(prediabetesIds[item.key]);
@@ -2088,169 +1617,22 @@
     return parts[parts.length - 1] || "";
   }
 
-  function prefetchAppliedValueSets() {
-    if (!isLocalHapiSession()) return Promise.resolve();
-    var cql = state.appliedDefinition && state.appliedDefinition.caseCql;
-    if (!cql) return Promise.resolve();
-    var urls = parseValueSetUrls(cql);
-    return Promise.all(urls.map(loadValueSet)).then(function () {
-      if (Object.keys(state.openPatients || {}).some(function (key) { return state.openPatients[key]; })) {
-        renderPatients();
-      }
-    }).catch(function () {});
-  }
-
-  function parseValueSetUrls(cql) {
-    var urls = [];
-    var re = /valueset\s+"[^"]+"\s*:\s*'([^']+)'/g;
-    var match;
-    while ((match = re.exec(String(cql || "")))) {
-      if (urls.indexOf(match[1]) === -1) urls.push(match[1]);
-    }
-    return urls;
-  }
-
-  function valuesetPathForUrl(url) {
-    if (VALUESET_PATHS[url]) return VALUESET_PATHS[url];
-    var oid = String(url || "").replace(/^.*ValueSet\//, "");
-    var found = "";
-    Object.keys(VALUESET_PATHS).forEach(function (known) {
-      if (known.indexOf(oid) !== -1) found = VALUESET_PATHS[known];
-    });
-    return found;
-  }
-
-  function loadValueSet(url) {
-    if (valueSetCache[url]) return Promise.resolve(valueSetCache[url]);
-    var path = valuesetPathForUrl(url);
-    if (!path) {
-      valueSetCache[url] = {};
-      return Promise.resolve(valueSetCache[url]);
-    }
-    return fetch(EXAMPLES_ROOT + path).then(function (response) {
-      if (!response.ok) throw new Error("Could not read examples/" + path + ".");
-      return response.json();
-    }).then(function (valueset) {
-      var codes = {};
-      (((valueset.expansion || {}).contains) || []).forEach(function (row) {
-        codes[(row.system || "") + "|" + (row.code || "")] = true;
-      });
-      valueSetCache[url] = codes;
-      return codes;
-    });
-  }
-
   function chartHasHighlights(highlights) {
-    return Boolean(highlights && (highlights.birthDate || Object.keys(highlights.resources || {}).length));
+    return Object.keys(highlights.resources).length > 0;
   }
 
+  // Mark the Conditions that decided example C: Prediabetes on a Match, and
+  // type 2 diabetes on a Non-match.
   function chartHighlights(item, chart) {
-    var empty = { birthDate: "", resources: {} };
-    if (!state.appliedDefinition || item.caseMatch == null) return empty;
-    var criteria = parseCaseCriteria(state.appliedDefinition.caseCql || "");
-    if (!criteria.inclusions.length && !criteria.exclusions.length && criteria.minAge == null) return empty;
-
-    var highlights = { birthDate: "", resources: {} };
-    var inclusionHit = false;
-    var chartRows = {
-      Condition: chart.conditions || [],
-      Observation: chart.observations || [],
-      Encounter: chart.encounters || [],
-      MedicationRequest: chart.medications || [],
-      AllergyIntolerance: chart.allergies || []
-    };
-
-    criteria.inclusions.forEach(function (rule) {
-      (chartRows[rule.resourceType] || []).forEach(function (resource) {
-        if (!resourceMatchesTerminology(resource, rule.terminology)) return;
-        var passes = resourcePassesFilters(resource, rule.filters);
-        if (passes) inclusionHit = true;
-        if (item.caseMatch && passes) highlights.resources[resourceKey(resource)] = "match";
-        if (!item.caseMatch && resourceIsNearMiss(resource, rule)) highlights.resources[resourceKey(resource)] = "exclude";
-      });
+    var highlights = { resources: {} };
+    if (!state.appliedDefinition || item.caseMatch == null) return highlights;
+    var code = item.caseMatch ? PREDIABETES : TYPE_2_DIABETES;
+    (chart.conditions || []).forEach(function (condition) {
+      if (conditionHasCode(condition, code)) {
+        highlights.resources[resourceKey(condition)] = item.caseMatch ? "match" : "exclude";
+      }
     });
-
-    if (!item.caseMatch && inclusionHit) {
-      criteria.exclusions.forEach(function (rule) {
-        (chartRows[rule.resourceType] || []).forEach(function (resource) {
-          if (resourceMatchesTerminology(resource, rule.terminology) && resourcePassesFilters(resource, rule.filters)) {
-            highlights.resources[resourceKey(resource)] = "exclude";
-          }
-        });
-      });
-    }
-
-    if (criteria.minAge != null) {
-      var age = ageInYears((chart.patient && chart.patient.birthDate) || item.birthDate);
-      if (item.caseMatch && age != null && age >= criteria.minAge) highlights.birthDate = "match";
-      if (!item.caseMatch && inclusionHit && (age == null || age < criteria.minAge)) highlights.birthDate = "exclude";
-    }
     return highlights;
-  }
-
-  function parseCaseCriteria(cql) {
-    var text = String(cql || "");
-    var codesystems = {};
-    var codes = {};
-    var valuesets = {};
-    var defines = {};
-    var match;
-    var codesystemRe = /codesystem\s+"([^"]+)"\s*:\s*'([^']+)'/g;
-    while ((match = codesystemRe.exec(text))) codesystems[match[1]] = match[2];
-    var codeRe = /(?:^|\n)\s*code\s+"([^"]+)"\s*:\s*'([^']+)'\s+from\s+"([^"]+)"/g;
-    while ((match = codeRe.exec(text))) {
-      codes[match[1]] = { kind: "code", system: codesystems[match[3]] || "", code: match[2] };
-    }
-    var valuesetRe = /valueset\s+"([^"]+)"\s*:\s*'([^']+)'/g;
-    while ((match = valuesetRe.exec(text))) valuesets[match[1]] = { kind: "valueset", url: match[2] };
-
-    var defineRe = /define\s+"([^"]+)"\s*:\s*([\s\S]*?)(?=\ndefine\s+"|$)/g;
-    while ((match = defineRe.exec(text))) defines[match[1]] = match[2];
-
-    var caseText = String(defines.Case || "").trim();
-    var inclusions = [];
-    var exclusions = [];
-    var existsRe = /(not\s+)?exists\s+(?:"([^"]+)"|(\[[^\]]+\][\s\S]*?))(?=\s+(?:and|or)\s+|\s*$)/g;
-    while ((match = existsRe.exec(caseText))) {
-      var rule = match[2] ? ruleFromDefine(defines[match[2]] || "", codes, valuesets) : ruleFromDefine(match[3] || "", codes, valuesets);
-      if (!rule) continue;
-      if (match[1]) exclusions.push(rule);
-      else inclusions.push(rule);
-    }
-
-    var minAge = null;
-    var ageMatch = caseText.match(/IsAgeAtLeast"\s*\(\s*(\d+)\s*\)/) || caseText.match(/AgeInYears\s*\(\s*\)\s*>=\s*(\d+)/);
-    if (ageMatch) minAge = Number(ageMatch[1]);
-
-    return { inclusions: inclusions, exclusions: exclusions, minAge: minAge };
-  }
-
-  function ruleFromDefine(body, codes, valuesets) {
-    var retrieve = String(body || "").match(/\[(Condition|Observation|Encounter|MedicationRequest|AllergyIntolerance)(?:\s*:\s*"([^"]+)")?\]/);
-    if (!retrieve) return null;
-    var terminology = { kind: "any" };
-    if (retrieve[2]) terminology = codes[retrieve[2]] || valuesets[retrieve[2]] || { kind: "missing" };
-    var filters = [];
-    if (/isActive\s*\(/.test(body)) filters.push("active");
-    if (/isProblemListItem\s*\(/.test(body)) filters.push("problem-list");
-    if (/class\.code\s*=\s*'IMP'/.test(body)) filters.push("imp");
-    if (/date from .+\.period\.start\s*!=\s*date from .+\.period\.end/.test(body)) filters.push("overnight");
-    return { resourceType: retrieve[1], terminology: terminology, filters: filters };
-  }
-
-  function resourceMatchesTerminology(resource, terminology) {
-    if (!terminology || terminology.kind === "any") return true;
-    if (terminology.kind === "missing") return false;
-    var codings = resourceCodings(resource);
-    if (terminology.kind === "code") {
-      return codings.some(function (coding) {
-        return coding.code === terminology.code && (!terminology.system || coding.system === terminology.system);
-      });
-    }
-    var expansion = valueSetCache[terminology.url] || {};
-    return codings.some(function (coding) {
-      return expansion[(coding.system || "") + "|" + (coding.code || "")];
-    });
   }
 
   function resourceCodings(resource) {
@@ -2263,56 +1645,6 @@
       (concept.coding || []).forEach(function (coding) { codings.push(coding); });
     });
     return codings;
-  }
-
-  function resourceIsNearMiss(resource, rule) {
-    if (resourcePassesFilters(resource, rule.filters)) return false;
-    if (!(rule.filters || []).length) return false;
-    if (rule.terminology && rule.terminology.kind !== "any") return true;
-    return resourcePassesFilters(resource, [rule.filters[0]]);
-  }
-
-  function resourcePassesFilters(resource, filters) {
-    return (filters || []).every(function (filter) {
-      if (filter === "active") return conditionIsActive(resource);
-      if (filter === "problem-list") return conditionIsProblemList(resource);
-      if (filter === "imp") return resource.class && resource.class.code === "IMP";
-      if (filter === "overnight") return encounterIsOvernight(resource);
-      return true;
-    });
-  }
-
-  function conditionIsActive(resource) {
-    var status = ((((resource.clinicalStatus || {}).coding) || [])[0] || {}).code;
-    return status === "active" || status === "recurrence" || status === "relapse";
-  }
-
-  function conditionIsProblemList(resource) {
-    return (resource.category || []).some(function (category) {
-      return ((category.coding || [])).some(function (coding) {
-        return coding.code === "problem-list-item";
-      });
-    });
-  }
-
-  function encounterIsOvernight(resource) {
-    var start = resource.period && resource.period.start;
-    var end = resource.period && resource.period.end;
-    if (!start || !end) return false;
-    return String(start).slice(0, 10) !== String(end).slice(0, 10);
-  }
-
-  function ageInYears(birthDate) {
-    var parts = String(birthDate || "").split("-");
-    if (parts.length < 3) return null;
-    var year = Number(parts[0]);
-    var month = Number(parts[1]);
-    var day = Number(parts[2]);
-    if (!year || !month || !day) return null;
-    var now = new Date();
-    var age = now.getFullYear() - year;
-    if ((now.getMonth() + 1) < month || ((now.getMonth() + 1) === month && now.getDate() < day)) age -= 1;
-    return age;
   }
 
   function readResource(path) {
@@ -2389,36 +1721,20 @@
       if (!response.ok) throw new Error("Could not read examples/catalog.json.");
       return response.json();
     }).then(function (catalog) {
-      exampleCatalog = catalog;
-      var entries = catalog.examples || [];
-      if (!isLocalHapiSession()) {
-        entries = entries.filter(function (entry) {
-          return entry.key === PAGES_EXAMPLE_KEY;
-        });
-      }
-      return Promise.all(entries.map(function (entry) {
-        var cqlFetch = isLocalHapiSession() ? fetchExampleText(entry.cql) : Promise.resolve("");
-        var pythonFetch = !isLocalHapiSession() && entry.python
-          ? fetchExampleText(entry.python)
-          : Promise.resolve("");
+      return Promise.all((catalog.examples || []).map(function (entry) {
         return Promise.all([
           fetchExampleText(entry.markdown),
-          cqlFetch,
-          pythonFetch
+          fetchExampleText(entry.python)
         ]).then(function (parts) {
           var saved = savedByKey[entry.key] || {};
           return {
             key: entry.key,
             label: entry.label,
             markdown: saved.markdown || parts[0],
-            caseCql: isLocalHapiSession() ? (saved.caseCql || parts[1]) : "",
-            casePython: parts[2] || "",
+            casePython: parts[1],
             originalMarkdown: parts[0],
-            originalCql: parts[1],
             markdownPath: "examples/" + entry.markdown,
-            cqlPath: isLocalHapiSession() ? "examples/" + entry.cql : "",
-            pythonPath: entry.python ? "examples/" + entry.python : "",
-            libraries: saved.libraries || null,
+            pythonPath: "examples/" + entry.python,
             example: true
           };
         });
@@ -2433,119 +1749,10 @@
     });
   }
 
-  function loadModeCodeSystems() {
-    state.codesystems = clone(modeCodeSystems());
-    if (!currentCodeSystem() && state.codesystems[0]) {
-      state.selected.codesystems = state.codesystems[0].key;
-    }
-    if (!isLocalHapiSession()) return Promise.resolve();
-    var vsac = state.codesystems.filter(function (item) {
-      return item.key === "vsac";
-    })[0];
-    if (!vsac) return Promise.resolve();
-    return Promise.all((vsac.valuesets || []).map(function (valueset) {
-      return fetch(EXAMPLES_ROOT + valueset.path).then(function (response) {
-        if (!response.ok) throw new Error("Could not read examples/" + valueset.path + ".");
-        return response.json();
-      }).then(function (resource) {
-        var codes = (((resource.expansion || {}).contains) || []).map(function (row) {
-          return {
-            system: row.system || "",
-            code: row.code || "",
-            display: row.display || ""
-          };
-        });
-        valueset.codes = codes;
-        valueset.expansionSize = ((resource.expansion || {}).total) || codes.length;
-        valueset.name = valueset.name || resource.title || resource.name;
-      });
-    })).then(function () {
-      persistWorkspace();
-    });
-  }
-
-  function helperSpec(library, version) {
-    var helpers = (exampleCatalog && exampleCatalog.helpers) || [];
-    return helpers.filter(function (item) {
-      return item.library === library && item.version === version;
-    })[0] || null;
-  }
-
-  function loadHelper(library, version) {
-    if (!isLocalHapiSession()) {
-      return Promise.reject(new Error("Helper CQL libraries load on the local HAPI session."));
-    }
-    var key = library + "@" + version;
-    if (helperCache[key]) return Promise.resolve(helperCache[key]);
-    var ready = exampleCatalog
-      ? Promise.resolve(exampleCatalog)
-      : fetch(EXAMPLES_ROOT + "catalog.json").then(function (response) {
-          if (!response.ok) throw new Error("Could not read examples/catalog.json.");
-          return response.json();
-        }).then(function (catalog) {
-          exampleCatalog = catalog;
-          return catalog;
-        });
-    return ready.then(function () {
-      var spec = helperSpec(library, version);
-      if (!spec) throw new Error("No committed helper library for " + library + " version " + version + ".");
-      return fetchExampleText(spec.path).then(function (cql) {
-        helperCache[key] = {
-          name: library,
-          role: "Helper library",
-          cql: cql
-        };
-        return helperCache[key];
-      });
-    });
-  }
-
-  function collectIncludes(cql, seen, acc) {
-    var re = /include\s+(\S+)\s+version\s+'([^']+)'/g;
-    var match;
-    var jobs = [];
-    while ((match = re.exec(String(cql || "")))) {
-      var library = match[1];
-      var version = match[2];
-      var key = library + "@" + version;
-      if (seen[key]) continue;
-      seen[key] = true;
-      jobs.push(loadHelper(library, version).then(function (helper) {
-        acc.push(helper);
-        return collectIncludes(helper.cql, seen, acc);
-      }));
-    }
-    return Promise.all(jobs);
-  }
-
-  function buildLibraries(caseCql) {
-    var header = String(caseCql || "").match(/library\s+(\S+)\s+version\s+'([^']+)'/);
-    if (!header) return Promise.reject(new Error("CQL needs a library header."));
-    var helpers = [];
-    return collectIncludes(caseCql, {}, helpers).then(function () {
-      var libraries = helpers.slice();
-      libraries.push({
-        name: header[1],
-        role: "Case library",
-        cql: caseCql
-      });
-      return libraries;
-    });
-  }
-
   function findTemplate(key) {
     return window.FENOTYPER_TEMPLATES.filter(function (item) {
       return item.key === key;
     })[0] || window.FENOTYPER_TEMPLATES[0];
-  }
-
-  function nextId(prefix, rows) {
-    var max = 0;
-    rows.forEach(function (row) {
-      var n = Number(String(row.id || "").replace(prefix, ""));
-      if (n > max) max = n;
-    });
-    return prefix + (max + 1);
   }
 
   function clone(value) {

@@ -990,7 +990,6 @@ select {
 textarea { min-height: 5.5rem; resize: vertical; }
 
 textarea.md-template,
-textarea.cql-template,
 textarea.json-template {
   min-height: 28rem;
   font-family: var(--mono);
@@ -1002,12 +1001,6 @@ textarea.json-template {
   max-width: 100%;
 }
 
-textarea.cql-template {
-  min-height: 18rem;
-  background: #f4f4f4;
-}
-
-.cql-panel,
 .fhir-query-panel {
   margin: 0 0 0.85rem;
 }
@@ -1304,8 +1297,6 @@ button.ghost {
   max-height: min(70vh, 48rem);
 }
 
-.vsac-proof,
-.vsac-status,
 .fhir-proof,
 .fhir-status {
   margin-top: 1rem;
@@ -1313,25 +1304,16 @@ button.ghost {
   min-width: 0;
 }
 
-.vsac-success span {
+.proof-success span {
   overflow-wrap: anywhere;
 }
 
-.vsac-proof input[type="password"] {
-  font: inherit;
-  width: 100%;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-}
-
-.vsac-status,
 .fhir-status {
   min-height: 0;
 }
 
 
-.vsac-success {
+.proof-success {
   display: flex;
   align-items: flex-start;
   gap: 0.55rem;
@@ -1339,7 +1321,7 @@ button.ghost {
   color: #166534;
 }
 
-.vsac-check {
+.proof-check {
   flex: 0 0 auto;
   width: 1.35rem;
   height: 1.35rem;
@@ -1519,9 +1501,6 @@ button.ghost {
     max-height: min(60vh, 32rem);
   }
 
-  textarea.cql-template {
-    min-height: 10rem;
-  }
 }
 
 @media (max-width: 40rem) {
@@ -1709,7 +1688,4 @@ button.ghost {
     min-height: 10rem;
   }
 
-  textarea.cql-template {
-    min-height: 8rem;
-  }
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fenotyper</title>
   <link rel="icon" href="./img/logo.webp?v=2" type="image/webp">
-  <link rel="stylesheet" href="./css/app.css?v=94">
+  <link rel="stylesheet" href="./css/app.css?v=95">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body>
@@ -74,12 +74,6 @@
             </div>
             <div id="query-markdown-view" class="md-rendered" tabindex="0" aria-label="Preview definition markdown"></div>
             <textarea id="query-markdown" class="md-template" spellcheck="false" aria-label="Definition markdown" hidden></textarea>
-          </div>
-
-          <div class="cql-panel" id="cql-panel">
-            <div class="field-label"><span>Case CQL</span></div>
-            <p class="lede" id="cql-note">Existing examples load their Case library from the app files. You can edit this CQL by hand.</p>
-            <textarea id="query-cql" class="cql-template" spellcheck="false" aria-label="Case CQL"></textarea>
           </div>
 
           <div class="fhir-query-panel" id="fhir-query-panel" hidden>
@@ -193,7 +187,7 @@
             <span class="step-num" aria-hidden="true">3</span>
             <div class="about-vision-card">
               <h3 id="about-eval-title">Check Case against FHIR patient records</h3>
-              <p id="about-eval-copy">When the definition is ready to run, Fenotyper checks Case against FHIR patient records from the signed-in server.</p>
+              <p id="about-eval-copy">When the definition is ready to run, Fenotyper searches the signed-in FHIR server for the Condition codes in example C and splits Match and Non-match.</p>
             </div>
           </li>
           <li class="about-vision-step">
@@ -237,8 +231,8 @@
   </div>
 
   <script src="./js/templates.js?v=34"></script>
-  <script src="./js/examples.js?v=29"></script>
+  <script src="./js/examples.js?v=30"></script>
   <script src="./js/markdown.js?v=36"></script>
-  <script src="./js/app.js?v=77"></script>
+  <script src="./js/app.js?v=78"></script>
 </body>
 </html>
