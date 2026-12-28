@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fenotyper</title>
   <link rel="icon" href="./img/logo.webp?v=2" type="image/webp">
-  <link rel="stylesheet" href="./css/app.css?v=91">
+  <link rel="stylesheet" href="./css/app.css?v=94">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body>
@@ -83,9 +83,11 @@
           </div>
 
           <div class="fhir-query-panel" id="fhir-query-panel" hidden>
-            <div class="field-label"><span>FHIR API query</span></div>
-            <p class="lede" id="fhir-query-note">Apply runs these authorized FHIR R4 searches on the signed-in sandbox, then splits Match and Non-match from the Condition subjects.</p>
-            <pre id="query-fhir" class="fhir-query" aria-label="FHIR API query"></pre>
+            <div class="field-label"><span>FHIR API</span></div>
+            <pre id="query-fhir" class="fhir-query" aria-label="FHIR API"></pre>
+            <div class="field-label python-label"><span>Case decision</span></div>
+            <p class="lede" id="python-path"></p>
+            <pre id="query-python" class="fhir-query python-query" aria-label="Case decision Python"></pre>
           </div>
 
           <p class="form-actions">
@@ -237,6 +239,6 @@
   <script src="./js/templates.js?v=34"></script>
   <script src="./js/examples.js?v=29"></script>
   <script src="./js/markdown.js?v=36"></script>
-  <script src="./js/app.js?v=74"></script>
+  <script src="./js/app.js?v=77"></script>
 </body>
 </html>

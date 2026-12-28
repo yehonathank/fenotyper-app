@@ -103,6 +103,8 @@
     els.cql = document.getElementById("query-cql");
     els.fhirQueryPanel = document.getElementById("fhir-query-panel");
     els.fhirQuery = document.getElementById("query-fhir");
+    els.pythonPath = document.getElementById("python-path");
+    els.pythonQuery = document.getElementById("query-python");
     els.status = document.getElementById("form-status");
     els.identity = document.getElementById("identity");
     els.signOut = document.getElementById("sign-out");
@@ -184,7 +186,7 @@
       if (aboutEvalCopy) {
         aboutEvalCopy.textContent = "When the definition is ready to run, Fenotyper searches the signed-in FHIR server for the Condition codes in example C and splits Match and Non-match.";
       }
-      if (cqlNote) cqlNote.textContent = "This sandbox demo checks Case with FHIR API searches.";
+      if (cqlNote) cqlNote.textContent = "";
     }
   }
 
@@ -575,6 +577,8 @@
     if (els.fhirQueryPanel) els.fhirQueryPanel.hidden = !item || !sandbox;
     if (sandbox) {
       if (els.fhirQuery) els.fhirQuery.textContent = item ? sandboxFhirQueryText() : "";
+      if (els.pythonPath) els.pythonPath.textContent = item && item.pythonPath ? item.pythonPath : "";
+      if (els.pythonQuery) els.pythonQuery.textContent = item ? (item.casePython || "") : "";
       return;
     }
     els.cql.value = item ? (item.caseCql || "") : "";
@@ -582,12 +586,8 @@
 
   function sandboxFhirQueryText() {
     return [
-      "GET Condition?code=714628002&_count=150",
-      "GET Condition?code=44054006&_count=150",
-      "",
-      "Follow each Bundle next link on the signed-in FHIR server.",
-      "Match: the Patient is a subject of a Prediabetes Condition (SNOMED 714628002)",
-      "and is not a subject of a type 2 diabetes Condition (SNOMED 44054006)."
+      "GET Condition?code=714628002",
+      "GET Condition?code=44054006"
     ].join("\n");
   }
 
@@ -688,10 +688,7 @@
       els.patientsNote.textContent = "No definition is applied. Patient records load from the signed-in FHIR server after SMART authorization.";
       return;
     }
-    els.patientsNote.textContent = "Applied definition: " + (state.appliedDefinition.label || "Untitled Case") + ". Patients are split into Match and Non-match."
-      + (isLocalHapiSession()
-        ? " Apply evaluates the CQL Case on the local HAPI project."
-        : " Apply checks example C with FHIR Condition searches on the signed-in sandbox.");
+    els.patientsNote.textContent = "Applied definition: " + (state.appliedDefinition.label || "Untitled Case") + ". Patients are split into Match and Non-match.";
   }
 
   function patientGroupDropdown(kind, title, rows) {
@@ -2401,9 +2398,13 @@
       }
       return Promise.all(entries.map(function (entry) {
         var cqlFetch = isLocalHapiSession() ? fetchExampleText(entry.cql) : Promise.resolve("");
+        var pythonFetch = !isLocalHapiSession() && entry.python
+          ? fetchExampleText(entry.python)
+          : Promise.resolve("");
         return Promise.all([
           fetchExampleText(entry.markdown),
-          cqlFetch
+          cqlFetch,
+          pythonFetch
         ]).then(function (parts) {
           var saved = savedByKey[entry.key] || {};
           return {
@@ -2411,10 +2412,12 @@
             label: entry.label,
             markdown: saved.markdown || parts[0],
             caseCql: isLocalHapiSession() ? (saved.caseCql || parts[1]) : "",
+            casePython: parts[2] || "",
             originalMarkdown: parts[0],
             originalCql: parts[1],
             markdownPath: "examples/" + entry.markdown,
             cqlPath: isLocalHapiSession() ? "examples/" + entry.cql : "",
+            pythonPath: entry.python ? "examples/" + entry.python : "",
             libraries: saved.libraries || null,
             example: true
           };

@@ -16,7 +16,8 @@
       "key": "C_broad_prediabetes",
       "label": "C — Prediabetes without type 2 diabetes",
       "markdown": "fixtures/C_broad_prediabetes/phenotype.md",
-      "cql": "cql/C_broad_prediabetes/Case.cql"
+      "cql": "cql/C_broad_prediabetes/Case.cql",
+      "python": "cql/C_broad_prediabetes/Case.py"
     },
     {
       "key": "D_temporal_overnight_inpatient",
